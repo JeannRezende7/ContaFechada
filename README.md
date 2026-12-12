@@ -83,12 +83,18 @@ cliente são só para adaptar a UI (ex: esconder o botão de excluir).
 - **Cores**: `ink` (azul-marinho profundo, texto e superfícies escuras),
   `paper` (branco frio, não creme), `ledger` (verde para saldo positivo/pago),
   `signal` (vermelho para atraso/negativo), `pending` (âmbar para agendado).
-- **Tipografia**: Space Grotesk nos títulos, Inter no corpo, **IBM Plex Mono**
-  em todo valor monetário — a classe utilitária `.money` (em `src/index.css`)
-  aplica algarismos tabulares, para os valores alinharem como em um livro-
-  caixa real. Esse é o elemento de assinatura do produto: a promessa
-  "anti-planilha" não é abandonar a clareza de uma coluna de números
-  alinhados, é manter essa clareza sem a fragilidade de uma planilha manual.
+- **Tema livro-caixa**: papel pautado, meses como capítulos com fita
+  marcadora, lançamentos como linhas do livro com pontilhado até o valor,
+  categorias como abas de fichário e status como carimbos levemente tortos
+  (PAGO, VENCE HOJE, ATRASADO, A PAGAR, MÊS FECHADO). As classes do tema
+  (`ledger-shell`, `ledger-card`, `stamp`, `category-tab`, `chapter-label`)
+  vivem em `src/index.css`; o tema entra nos detalhes, sem mudar alvos de
+  toque, navegação ou leitura — inclusive no modo escuro.
+- **Tipografia**: Fraunces nos títulos de capítulo, Space Grotesk/Inter no
+  corpo e **IBM Plex Mono** em todo valor monetário — a classe utilitária
+  `.money` (em `src/index.css`) aplica algarismos tabulares, para os valores
+  alinharem como em um livro-caixa real, com o saldo final em sublinhado
+  duplo de contabilidade.
 
 ## O que falta para o MVP completo (conforme a seção "Fases" da espec)
 

@@ -24,6 +24,7 @@ export default function FinancialTotalsGrid({
           value={balanceValue}
           tone={balanceTone ?? (balanceValue < 0 ? 'negative' : 'positive')}
           icon={Wallet}
+          emphasis
         />
       </div>
     </div>

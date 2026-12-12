@@ -27,15 +27,15 @@ export function UpcomingBills({ items, categoriasById }) {
     .slice(0, 4);
 
   return (
-    <section className="mt-4 overflow-hidden rounded-card bg-white shadow-card dark:bg-ink-700">
+    <section className="mt-4 overflow-hidden ledger-card rounded-card bg-white dark:bg-ink-700">
       <div className="flex items-center justify-between px-4 py-3">
-        <div><h2 className="text-base font-semibold text-ink-900 dark:text-ink-50">Contas próximas</h2><p className="text-xs text-ink-300">Próximos vencimentos ainda pendentes</p></div>
+        <div><h2 className="font-chapter text-lg font-semibold text-ink-900 dark:text-ink-50">Contas próximas</h2><p className="text-xs text-ink-300">Próximos vencimentos ainda pendentes</p></div>
         <CalendarClock size={19} className="text-ledger-600" aria-hidden="true" />
       </div>
       {upcoming.length === 0 ? (
         <div className="border-t border-ink-100 px-4 py-5 text-center dark:border-ink-900"><p className="text-sm font-medium text-ink-700 dark:text-ink-100">Nenhuma conta próxima.</p><Link to="/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-ledger-600">Criar lançamento</Link></div>
       ) : (
-        <div className="divide-y divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900">{upcoming.map((item) => <div key={item.id} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-ink-900 dark:text-ink-50">{item.descricao || 'Sem descrição'}</p><p className="text-xs text-ink-300">{formatDateBR(item.dataVencimento)} · {categoriasById[item.categoriaId]?.nome || 'Sem categoria'}</p></div><span className="money shrink-0 text-sm font-semibold text-signal-500">{formatCurrency(item.valor)}</span></div>)}</div>
+        <div className="divide-y divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900">{upcoming.map((item) => <div key={item.id} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-ink-900 dark:text-ink-50">{item.descricao || 'Sem descrição'}</p><p className="text-xs text-ink-300">{formatDateBR(item.dataVencimento)} · {categoriasById[item.categoriaId]?.nome || 'Sem categoria'}</p></div><span className="flex shrink-0 flex-col items-end gap-1.5"><span className="money text-sm font-semibold text-signal-500">{formatCurrency(item.valor)}</span><span className={`stamp stamp-static px-2 py-0.5 text-[10px] ${item.dataVencimento === today ? 'bg-pending-400/20 text-pending-500' : 'bg-ink-500/10 text-ink-500 dark:text-ink-100'}`}>{item.dataVencimento === today ? 'Vence hoje' : 'A pagar'}</span></span></div>)}</div>
       )}
     </section>
   );
@@ -44,8 +44,8 @@ export function UpcomingBills({ items, categoriasById }) {
 export function BudgetAlerts({ resumo }) {
   const exceeded = resumo?.itens?.filter((item) => item.restante < 0) || [];
   return (
-    <section className="mt-4 overflow-hidden rounded-card bg-white shadow-card dark:bg-ink-700">
-      <div className="flex items-center justify-between px-4 py-3"><div><h2 className="text-base font-semibold text-ink-900 dark:text-ink-50">Planejamento</h2><p className="text-xs text-ink-300">Categorias acima do limite</p></div><Target size={19} className={exceeded.length ? 'text-signal-500' : 'text-ledger-600'} aria-hidden="true" /></div>
+    <section className="mt-4 overflow-hidden ledger-card rounded-card bg-white dark:bg-ink-700">
+      <div className="flex items-center justify-between px-4 py-3"><div><h2 className="font-chapter text-lg font-semibold text-ink-900 dark:text-ink-50">Planejamento</h2><p className="text-xs text-ink-300">Categorias acima do limite</p></div><Target size={19} className={exceeded.length ? 'text-signal-500' : 'text-ledger-600'} aria-hidden="true" /></div>
       {exceeded.length === 0 ? <div className="border-t border-ink-100 px-4 py-5 text-center dark:border-ink-900"><p className="text-sm font-medium text-ink-700 dark:text-ink-100">Nenhuma categoria acima do planejado.</p><Link to="/planejamento" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-ledger-600">Planejar gastos</Link></div> : <div className="divide-y divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900">{exceeded.map((item) => <div key={item.id} className="px-4 py-3"><div className="flex justify-between gap-3 text-sm"><span className="truncate font-medium text-ink-900 dark:text-ink-50">{item.nome || 'Sem categoria'}</span><span className="money shrink-0 font-semibold text-signal-500">{formatCurrency(item.gasto)} de {formatCurrency(item.planejado)}</span></div><div className="mt-2 h-2 overflow-hidden rounded-pill bg-ink-50 dark:bg-ink-900"><div className="h-full w-full rounded-pill bg-signal-500" /></div></div>)}</div>}
     </section>
   );
@@ -56,7 +56,7 @@ export function MonthlyComparisonCard({ comparacao, monthKey }) {
   const increased = comparacao.percentual > 0;
 
   return (
-    <div className="mt-4 bg-white dark:bg-ink-700 rounded-card shadow-card p-4 flex items-center gap-3">
+    <div className="mt-4 ledger-card bg-white dark:bg-ink-700 rounded-card p-4 flex items-center gap-3">
       <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
         increased ? 'bg-signal-50 text-signal-500' : 'bg-ledger-50 text-ledger-600'
       }`}>
@@ -84,7 +84,7 @@ export function DailyBudgetCard({ gastoDiario, diasRestantes }) {
   if (gastoDiario == null) return null;
 
   return (
-    <div className="mt-4 bg-white dark:bg-ink-700 rounded-card shadow-card p-4 flex items-center gap-3">
+    <div className="mt-4 ledger-card bg-white dark:bg-ink-700 rounded-card p-4 flex items-center gap-3">
       <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
         gastoDiario > 0 ? 'bg-ledger-500 text-white' : 'bg-signal-500 text-white'
       }`}>
@@ -115,10 +115,10 @@ export function FreeValueSummary({ resumo, monthKey }) {
   return (
     <Link
       to={monthKey ? `/planejamento?mes=${monthKey}` : '/planejamento'}
-      className="mt-4 block rounded-card bg-white p-4 shadow-card transition-shadow hover:shadow-card-hover dark:bg-ink-700"
+      className="mt-4 block ledger-card rounded-card bg-white p-4 transition-shadow hover:shadow-card-hover dark:bg-ink-700"
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ledger-50 text-ledger-600">
+        <span className="category-tab flex h-10 w-10 shrink-0 items-center justify-center bg-ledger-50 text-ledger-600">
           <WalletCards size={18} strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
@@ -175,7 +175,7 @@ export function DashboardHighlights({ indicators }) {
   if (!indicators) return null;
 
   return (
-    <div className="mt-4 bg-white dark:bg-ink-700 rounded-card shadow-card divide-y divide-ink-100 dark:divide-ink-900">
+    <div className="mt-4 ledger-card bg-white dark:bg-ink-700 rounded-card divide-y divide-ink-100 dark:divide-ink-900">
       {indicators.maiorGasto && (
         <HighlightRow
           icon={Flame}
@@ -234,7 +234,7 @@ export function SavingsChallenge({
   onSave,
 }) {
   return (
-    <div className="mt-4 bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
+    <div className="mt-4 ledger-card bg-white dark:bg-ink-700 rounded-card p-4">
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <span className="w-8 h-8 rounded-full bg-gold-500 text-white flex items-center justify-center shrink-0">
@@ -294,7 +294,7 @@ export function InsightsCard({ insights, locked = false, onUnlock }) {
   if (!locked && insights.length === 0) return null;
 
   return (
-    <div className="mt-4 bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
+    <div className="mt-4 ledger-card bg-white dark:bg-ink-700 rounded-card p-4">
       <div className="flex items-center gap-2 mb-2">
         <span className="w-8 h-8 rounded-full bg-ledger-500 text-white flex items-center justify-center shrink-0">
           <Sparkles size={15} strokeWidth={1.75} />
@@ -355,7 +355,7 @@ function DashboardLink({ to, icon: Icon, tone, text, className = 'mt-4' }) {
   return (
     <Link
       to={to}
-      className={`${className} flex items-center gap-2.5 text-ink-500 text-sm bg-white dark:bg-ink-700 rounded-card shadow-card hover:shadow-card-hover p-4 transition-shadow`}
+      className={`${className} flex items-center gap-2.5 text-ink-500 text-sm ledger-card bg-white dark:bg-ink-700 rounded-card hover:shadow-card-hover p-4 transition-shadow`}
     >
       <span className={`w-8 h-8 rounded-full ${tone} flex items-center justify-center shrink-0`}>
         <Icon size={16} strokeWidth={1.75} />

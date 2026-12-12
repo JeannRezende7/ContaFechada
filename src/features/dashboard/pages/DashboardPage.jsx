@@ -151,6 +151,12 @@ export default function DashboardPage() {
     [categorias]
   );
 
+  const progressoContas = useMemo(() => {
+    const despesas = dashboardItems.atual.filter((item) => item.tipo === 'despesa');
+    const pagas = despesas.filter((item) => item.status === 'pago').length;
+    return { pagas, total: despesas.length, pct: despesas.length ? Math.round((pagas / despesas.length) * 100) : 0 };
+  }, [dashboardItems.atual]);
+
   const resumoValorLivre = useMemo(
     () => calcularPlanejamentoCategorias(dashboardItems.atual, distribuicaoValorLivre),
     [dashboardItems.atual, distribuicaoValorLivre]
@@ -208,6 +214,27 @@ export default function DashboardPage() {
           balanceLabel="Saldo"
           balanceValue={indicators?.saldoMes ?? 0}
         />
+
+        {progressoContas.total > 0 && (
+          <div className="ledger-card mt-3 rounded-card bg-white px-4 py-3 dark:bg-ink-700">
+            <div className="flex items-center justify-between gap-3">
+              <span className="chapter-label text-ink-500 dark:text-ink-300">Contas do capítulo</span>
+              <span className="money text-xs font-semibold text-ledger-700 dark:text-ledger-400">
+                {progressoContas.pagas}/{progressoContas.total} pagas · {progressoContas.pct}%
+              </span>
+            </div>
+            <div
+              className="mt-2 h-2 overflow-hidden rounded-pill bg-ink-50 dark:bg-ink-900"
+              role="progressbar"
+              aria-valuenow={progressoContas.pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progresso de contas pagas do mês"
+            >
+              <div className="h-full rounded-pill bg-ledger-500 transition-all" style={{ width: `${progressoContas.pct}%` }} />
+            </div>
+          </div>
+        )}
 
         <UpcomingBills items={dashboardItems.atual} categoriasById={categoriasById} />
         <BudgetAlerts resumo={resumoValorLivre} />

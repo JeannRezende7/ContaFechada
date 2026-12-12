@@ -119,8 +119,9 @@ export function ClosingSection({
   if (saved) {
     return (
       <section className="space-y-3">
-        <div className="rounded-card bg-ledger-50 p-5">
-          <div className="flex items-center gap-2 text-ledger-700"><LockKeyhole size={18} /><p className="font-medium">Mês fechado</p></div>
+        <div className="ledger-card relative overflow-hidden rounded-card bg-ledger-50 p-5 dark:bg-ink-700">
+          <span className="stamp stamp-static absolute right-4 top-4 bg-ledger-500/10 px-2.5 py-1 text-xs text-ledger-700 dark:text-ledger-400">Mês fechado</span>
+          <div className="flex items-center gap-2 text-ledger-700 dark:text-ledger-400"><LockKeyhole size={18} /><p className="font-chapter text-lg font-semibold">Capítulo fechado</p></div>
           <p className="mt-1 text-xs text-ledger-600">Este resumo é um retrato do momento do fechamento e não muda se os lançamentos forem editados depois.</p>
         </div>
         <div className="grid grid-cols-2 gap-3">

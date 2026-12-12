@@ -13,7 +13,7 @@ export default function BottomNav() {
   return (
     <nav
       data-bottom-navigation
-      className="md:hidden fixed bottom-0 left-0 right-0 bg-paper/95 dark:bg-ink-900/95 backdrop-blur border-t border-ink-100 dark:border-ink-700
+      className="ledger-bottom-nav md:hidden fixed bottom-0 left-0 right-0 bg-paper/95 dark:bg-ink-900/95 backdrop-blur
                  flex justify-around pb-[env(safe-area-inset-bottom)] z-20"
     >
       {ITEMS.map((item) => {
@@ -33,7 +33,7 @@ export default function BottomNav() {
               <>
                 <span
                   className={`flex items-center justify-center w-9 h-6 rounded-pill transition-colors ${
-                    isActive ? 'bg-ledger-50 dark:bg-ledger-500/10' : ''
+                    isActive ? 'bg-ledger-500 text-white shadow-card' : ''
                   }`}
                 >
                   <Icon size={19} strokeWidth={isActive ? 2.25 : 1.75} />

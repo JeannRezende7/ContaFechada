@@ -19,16 +19,16 @@
     overflow-x: hidden;
   }
   html:not(.dark) .text-ink-300 {
-    color: #657870;
+    color: #5B7189;
   }
   html:not(.dark) .bg-white {
-    border-color: rgb(188 207 198 / 0.62);
+    border-color: rgb(216 225 236 / 0.9);
   }
   html:not(.dark) [class~="bg-white"] {
-    border-color: rgb(188 207 198 / 0.62);
+    border-color: rgb(216 225 236 / 0.9);
   }
   html.dark [class~="dark:bg-ink-700"] {
-    border-color: rgb(54 91 80 / 0.52);
+    border-color: rgb(78 99 124 / 0.5);
   }
   [data-app-content] {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + var(--admob-banner-height, 0px));
@@ -107,6 +107,144 @@
   .privacy-mode input.money,
   .privacy-mode textarea.money {
     -webkit-text-security: disc;
+  }
+
+  /* ---- Tema livro-caixa -------------------------------------------------
+     Papel pautado, capítulos, carimbos e marcadores. Tudo é detalhe de
+     superfície: nenhuma classe daqui muda layout, alvo de toque ou leitura. */
+
+  /* Fundo da área logada: pauta horizontal sutil sobre o papel. */
+  .ledger-shell {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgb(29 53 80 / 0.055) 31px,
+      rgb(29 53 80 / 0.055) 32px
+    );
+  }
+  .dark .ledger-shell {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgb(251 247 236 / 0.045) 31px,
+      rgb(251 247 236 / 0.045) 32px
+    );
+  }
+
+  /* Cartão-folha: borda de papel + linha de margem vermelha à esquerda,
+     como a margem do caderno. A cor de fundo continua vindo das classes
+     utilitárias (bg-white / dark:bg-ink-700) de cada componente. */
+  .ledger-card {
+    border: 1px solid rgb(216 225 236 / 0.9);
+    box-shadow:
+      inset 3px 0 0 rgb(246 47 53 / 0.16),
+      0 1px 2px rgb(12 29 49 / 0.08),
+      0 12px 28px -18px rgb(12 29 49 / 0.35);
+  }
+  .dark .ledger-card {
+    border-color: rgb(78 99 124 / 0.45);
+    box-shadow:
+      inset 3px 0 0 rgb(251 247 236 / 0.14),
+      0 1px 2px rgb(0 0 0 / 0.25),
+      0 12px 28px -18px rgb(0 0 0 / 0.6);
+  }
+
+  /* Linha de lançamento: pauta na base, como linha escrita do livro. */
+  .ledger-row {
+    border: 1px solid rgb(216 225 236 / 0.9);
+    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgb(29 53 80 / 0.08) calc(100% - 1px));
+    box-shadow: 0 1px 2px rgb(12 29 49 / 0.06);
+  }
+  .dark .ledger-row {
+    border-color: rgb(78 99 124 / 0.45);
+    background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgb(251 247 236 / 0.08) calc(100% - 1px));
+  }
+
+  /* Rótulo de capítulo/seção: mono, caixa alta, espaçado — carimbo de índice. */
+  .chapter-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Saldo final com sublinhado duplo, convenção clássica da contabilidade. */
+  .balance-double-underline {
+    border-bottom: 4px double currentColor;
+    padding-bottom: 0.125rem;
+  }
+
+  /* Carimbo de status: borda dupla-ish, mono caixa alta, leve rotação.
+     A cor vem das classes de texto de cada status; o fundo é translúcido
+     para parecer tinta sobre o papel, sem perder contraste do texto. */
+  .stamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+    transform: rotate(-2deg);
+  }
+  .stamp:hover,
+  .stamp:focus-visible {
+    transform: rotate(0deg);
+  }
+  .stamp-static {
+    transform: rotate(-3deg);
+  }
+
+  /* Marcador de categoria: aba de fichário (canto externo arredondado). */
+  .category-tab {
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: inset -2px 0 0 rgb(12 29 49 / 0.18), 0 1px 2px rgb(12 29 49 / 0.18);
+  }
+
+  /* Fita marcadora de página (bookmark ribbon) do MonthNav. */
+  .bookmark-ribbon {
+    position: absolute;
+    top: -1px;
+    right: 3.25rem;
+    width: 14px;
+    height: 30px;
+    background: linear-gradient(to bottom, theme('colors.clay.400'), theme('colors.clay.500'));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+    pointer-events: none;
+  }
+
+  /* Cabeçalho com filete duplo, como topo de página de livro-caixa. */
+  .ledger-topbar {
+    border-bottom: 4px double rgb(78 99 124 / 0.4);
+  }
+  .dark .ledger-topbar {
+    border-bottom-color: rgb(251 247 236 / 0.22);
+  }
+
+  /* Barra inferior: borda de capa + aba ativa de fichário. */
+  .ledger-bottom-nav {
+    border-top: 4px double rgb(78 99 124 / 0.4);
+  }
+  .dark .ledger-bottom-nav {
+    border-top-color: rgb(251 247 236 / 0.22);
+  }
+
+  /* Lombada do livro (sidebar desktop): capa escura com filete dourado. */
+  .book-spine {
+    background-image: linear-gradient(to right, rgb(0 0 0 / 0.35), transparent 14px);
+    box-shadow: inset -3px 0 0 rgb(202 138 4 / 0.55);
+  }
+
+  /* Pontilhado de preenchimento entre descrição e valor (linha do livro). */
+  .ledger-leader {
+    border-bottom: 2px dotted rgb(78 99 124 / 0.35);
+    transform: translateY(-0.3em);
+  }
+  .dark .ledger-leader {
+    border-bottom-color: rgb(251 247 236 / 0.25);
   }
 }
 

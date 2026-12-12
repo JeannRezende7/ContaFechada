@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Clock, CalendarClock, AlertTriangle, CheckCircle2, ChevronDown } from 'lucide-react';
 
+// Carimbos do livro-caixa: tinta translúcida sobre o papel, borda na cor do
+// status. O texto mantém contraste alto; a cor nunca é o único sinal (ícone
+// + palavra acompanham).
 const STATUS_CONFIG = {
-  pendente: { label: 'Pendente', icon: Clock, className: 'bg-ink-100 dark:bg-ink-900 text-ink-500' },
+  pendente: { label: 'A pagar', icon: Clock, className: 'bg-ink-500/10 text-ink-500 dark:text-ink-100' },
   agendado: { label: 'Agendado', icon: CalendarClock, className: 'bg-pending-400/15 text-pending-500' },
-  atrasado: { label: 'Atrasado', icon: AlertTriangle, className: 'bg-signal-50 text-signal-500' },
-  pago: { label: 'Pago', icon: CheckCircle2, className: 'bg-ledger-50 text-ledger-600' },
-  recebido: { label: 'Recebido', icon: CheckCircle2, className: 'bg-ledger-50 text-ledger-600' },
+  atrasado: { label: 'Atrasado', icon: AlertTriangle, className: 'bg-signal-500/10 text-signal-600 dark:text-signal-400' },
+  pago: { label: 'Pago', icon: CheckCircle2, className: 'bg-ledger-500/10 text-ledger-700 dark:text-ledger-400' },
+  recebido: { label: 'Recebido', icon: CheckCircle2, className: 'bg-ledger-500/10 text-ledger-700 dark:text-ledger-400' },
+  venceHoje: { label: 'Vence hoje', icon: CalendarClock, className: 'bg-pending-400/20 text-pending-500' },
 };
+
+/** Local YYYY-MM-DD for "vence hoje" — never UTC, the due date is a local day. */
+function todayKey() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
 
 /** A despesa settles as "Pago", a receita as "Recebido" — never both on the same item. */
 function optionsFor(tipo) {
@@ -15,10 +26,17 @@ function optionsFor(tipo) {
 }
 
 /** Tap to open a small popover and pick a status — no native <select> chrome. */
-export default function StatusBadge({ status, tipo, onChange }) {
+export default function StatusBadge({ status, tipo, onChange, dueDate }) {
+  // "Vence hoje" é só o carimbo de exibição: o status salvo continua
+  // pendente/agendado e as opções do seletor não mudam.
+  const displayStatus =
+    (status === 'pendente' || status === 'agendado') && dueDate && dueDate === todayKey()
+      ? 'venceHoje'
+      : status;
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
-  const config = STATUS_CONFIG[status] ?? STATUS_CONFIG.pendente;
+  const config = STATUS_CONFIG[displayStatus] ?? STATUS_CONFIG.pendente;
+  const label = displayStatus === 'pendente' && tipo === 'receita' ? 'A receber' : config.label;
   const Icon = config.icon;
   const options = optionsFor(tipo);
 
@@ -43,10 +61,10 @@ export default function StatusBadge({ status, tipo, onChange }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`flex items-center gap-1.5 text-xs md:text-sm font-medium rounded-pill pl-2.5 pr-2 py-1.5 md:py-2 transition-colors ${config.className}`}
+        className={`stamp flex items-center gap-1.5 text-[10px] sm:text-[11px] md:text-xs pl-2 pr-1.5 sm:pl-2.5 sm:pr-2 py-1.5 md:py-2 transition-colors ${config.className}`}
       >
         <Icon size={12} strokeWidth={2.25} className="md:w-3.5 md:h-3.5" />
-        {config.label}
+        {label}
         <ChevronDown size={12} strokeWidth={2.25} className={`md:w-3.5 md:h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -62,7 +80,7 @@ export default function StatusBadge({ status, tipo, onChange }) {
                 onClick={() => pick(key)}
                 role="option"
                 aria-selected={key === status}
-                className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-left transition-colors ${
+                className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-left transition-colors ${
                   key === status ? opt.className : 'text-ink-500 hover:bg-ink-50 dark:hover:bg-ink-900'
                 }`}
               >

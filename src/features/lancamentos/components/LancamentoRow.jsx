@@ -13,7 +13,7 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
   return (
     <div
       onClick={() => selecting ? onToggle(lancamento.id) : onClick(lancamento)}
-      className="relative flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4 bg-white dark:bg-ink-700 rounded-card shadow-card
+      className="ledger-row relative flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4 bg-white dark:bg-ink-700 rounded-card
                  cursor-pointer hover:z-20 focus-within:z-20 hover:shadow-card-hover hover:-translate-y-px transition-all"
     >
       <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
@@ -28,7 +28,7 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
           />
         )}
         <span
-          className={`w-9 h-9 md:w-11 md:h-11 rounded-full flex items-center justify-center shrink-0 ${
+          className={`category-tab w-9 h-9 md:w-11 md:h-11 flex items-center justify-center shrink-0 ${
             categoria ? getColor(categoria.corKey).dot : isReceita ? 'bg-ledger-50 text-ledger-600' : 'bg-ink-50 dark:bg-ink-900 text-ink-500'
           }`}
         >
@@ -60,7 +60,8 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
         </div>
       </div>
 
-      <div className="flex flex-col items-end gap-1 shrink-0">
+      <span className="ledger-leader mx-1 hidden min-w-6 flex-1 sm:block" aria-hidden="true" />
+      <div className="flex flex-col items-end gap-1.5 shrink-0">
         <span className={`money text-sm md:text-base font-semibold whitespace-nowrap ${isReceita ? 'text-ledger-600' : 'text-ink-900 dark:text-ink-50'}`}>
           {isReceita ? '+' : '-'} {formatCurrency(lancamento.valor)}
         </span>
@@ -68,6 +69,7 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
           <StatusBadge
             status={lancamento.status}
             tipo={lancamento.tipo}
+            dueDate={lancamento.dataVencimento}
             onChange={(status) => onStatusChange(lancamento.id, status)}
           />
         </div>}

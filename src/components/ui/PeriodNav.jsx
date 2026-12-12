@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { ChevronLeft, ChevronRight, BookOpen, Calendar } from 'lucide-react';
 import { PERIOD_TYPES, shiftAnchor, formatPeriodLabel } from '../../utils/periodRange.js';
 import { isSaneISODate } from '../../utils/formatDate.js';
 
@@ -9,16 +9,16 @@ import { isSaneISODate } from '../../utils/formatDate.js';
 export default function PeriodNav({ periodType, anchor, customRange, onChangePeriodType, onChangeAnchor, onChangeCustomRange }) {
   return (
     <div className="mb-4">
-      <div className="flex gap-1 bg-ink-50 dark:bg-ink-900 rounded-pill p-1 mb-2">
+      <div className="flex gap-1 border-b-2 border-ink-100 px-1 dark:border-ink-700 mb-2">
         {PERIOD_TYPES.map((opt) => (
           <button
             key={opt.key}
             type="button"
             onClick={() => onChangePeriodType(opt.key)}
-            className={`flex-1 rounded-pill py-2 text-sm font-medium transition-colors ${
+            className={`flex-1 rounded-t-lg py-2 text-sm font-medium transition-colors ${
               periodType === opt.key
-                ? 'bg-ledger-500 text-white shadow-card'
-                : 'text-ink-500 hover:bg-white/70 dark:text-ink-100 dark:hover:bg-ink-700/70'
+                ? 'bg-white text-ink-900 shadow-card dark:bg-ink-700 dark:text-ink-50'
+                : 'text-ink-500 hover:bg-white/60 dark:text-ink-100 dark:hover:bg-ink-700/60'
             }`}
           >
             {opt.label}
@@ -27,7 +27,7 @@ export default function PeriodNav({ periodType, anchor, customRange, onChangePer
       </div>
 
       {periodType === 'periodo' ? (
-        <div className="flex items-center gap-2 bg-white dark:bg-ink-700 rounded-card shadow-card px-3 py-2 md:py-3">
+        <div className="ledger-card flex items-center gap-2 bg-white dark:bg-ink-700 rounded-card px-3 py-2 md:py-3">
           <div className="flex-1 min-w-0">
             <label className="block text-xs text-ink-300 mb-0.5">De</label>
             <input
@@ -53,7 +53,7 @@ export default function PeriodNav({ periodType, anchor, customRange, onChangePer
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between bg-white dark:bg-ink-700 rounded-card shadow-card px-2 py-2 md:py-3">
+        <div className="ledger-card relative flex items-center justify-between overflow-hidden bg-white dark:bg-ink-700 rounded-card px-2 py-2 md:py-3">
           <button
             type="button"
             onClick={() => onChangeAnchor(shiftAnchor(periodType, anchor, -1))}
@@ -62,10 +62,22 @@ export default function PeriodNav({ periodType, anchor, customRange, onChangePer
           >
             <ChevronLeft size={20} strokeWidth={1.75} className="md:w-6 md:h-6" />
           </button>
-          <span className="flex items-center gap-2 font-display text-sm md:text-base font-semibold text-ink-900 dark:text-ink-50 text-center">
-            <Calendar size={16} className="text-ledger-500 shrink-0 md:w-[18px] md:h-[18px]" strokeWidth={1.75} />
-            {formatPeriodLabel(periodType, anchor, customRange)}
-          </span>
+          {periodType === 'mes' ? (
+            <span className="flex flex-col items-center gap-0.5 text-center">
+              <span className="chapter-label flex items-center gap-1.5 text-ledger-600 dark:text-ledger-400">
+                <BookOpen size={13} strokeWidth={2} aria-hidden="true" />
+                Capítulo {Number(anchor.slice(5, 7))}
+              </span>
+              <span className="font-chapter text-base font-semibold leading-tight text-ink-900 dark:text-ink-50">
+                {formatPeriodLabel(periodType, anchor, customRange)}
+              </span>
+            </span>
+          ) : (
+            <span className="flex items-center gap-2 font-chapter text-sm md:text-base font-semibold text-ink-900 dark:text-ink-50 text-center">
+              <Calendar size={16} className="text-ledger-500 shrink-0 md:w-[18px] md:h-[18px]" strokeWidth={1.75} />
+              {formatPeriodLabel(periodType, anchor, customRange)}
+            </span>
+          )}
           <button
             type="button"
             onClick={() => onChangeAnchor(shiftAnchor(periodType, anchor, 1))}

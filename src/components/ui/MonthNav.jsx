@@ -1,10 +1,16 @@
-import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import { formatMonthLabel, shiftMonthKey } from '../../utils/monthKey.js';
 
-/** Prev/next month switcher — the "flip the spreadsheet page" control. */
+/**
+ * Prev/next month switcher — virar a página do livro-caixa.
+ * O mês é apresentado como capítulo ("Capítulo 12 · Dezembro 2026"),
+ * com a fita marcadora no topo do cartão-folha.
+ */
 export default function MonthNav({ monthKey, onChange }) {
+  const chapter = Number(monthKey.slice(5, 7));
   return (
-    <div className="flex items-center justify-between bg-white dark:bg-ink-700 rounded-card shadow-card px-2 py-2 mb-4">
+    <div className="ledger-card relative flex items-center justify-between overflow-hidden bg-white px-2 py-2 mb-4 dark:bg-ink-700">
+      <span className="bookmark-ribbon" aria-hidden="true" />
       <button
         type="button"
         onClick={() => onChange(shiftMonthKey(monthKey, -1))}
@@ -13,9 +19,14 @@ export default function MonthNav({ monthKey, onChange }) {
       >
         <ChevronLeft size={20} strokeWidth={1.75} />
       </button>
-      <span className="flex items-center gap-2 font-display text-sm font-semibold text-ink-900 dark:text-ink-50">
-        <Calendar size={16} className="text-ledger-500" strokeWidth={1.75} />
-        {formatMonthLabel(monthKey)}
+      <span className="flex flex-col items-center gap-0.5 text-center">
+        <span className="chapter-label flex items-center gap-1.5 text-ledger-600 dark:text-ledger-400">
+          <BookOpen size={13} strokeWidth={2} aria-hidden="true" />
+          Capítulo {chapter}
+        </span>
+        <span className="font-chapter text-base font-semibold leading-tight text-ink-900 dark:text-ink-50">
+          {formatMonthLabel(monthKey)}
+        </span>
       </span>
       <button
         type="button"

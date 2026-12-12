@@ -7,18 +7,18 @@ export default {
       colors: {
         // Green-black neutral scale: text and dark surfaces
         ink: {
-          DEFAULT: '#10231F',
-          50: '#F1F6F3',
-          100: '#D9E3DE',
-          300: '#91A29C',
-          500: '#586C65',
-          700: '#17302B',
-          900: '#061B17',
+          DEFAULT: '#16283F',
+          50: '#EEF2F7',
+          100: '#D8E1EC',
+          300: '#7E93AB',
+          500: '#4E637C',
+          700: '#1D3550',
+          900: '#0C1D31',
         },
         // Soft green-white page background
         paper: {
-          DEFAULT: '#F6F9F7',
-          dim: '#ECF3EF',
+          DEFAULT: '#FBF7EC',
+          dim: '#F3EBD8',
         },
         // Brand green: navigation, selection, actions and positive values
         ledger: {
@@ -70,6 +70,8 @@ export default {
         },
       },
       fontFamily: {
+        chapter: ['Fraunces', 'Georgia', 'serif'],
+        hand: ['Caveat', 'cursive'],
         display: ['"Space Grotesk"', 'sans-serif'],
         sans: ['"Inter"', 'sans-serif'],
         ledger: ['"IBM Plex Mono"', 'monospace'],
@@ -80,12 +82,12 @@ export default {
         base: ['1.0625rem', { lineHeight: '1.625rem' }],
       },
       borderRadius: {
-        card: '18px',
+        card: '10px',
         pill: '999px',
       },
       boxShadow: {
-        card: '0 2px 5px rgb(6 27 23 / 0.07), 0 10px 28px -14px rgb(6 27 23 / 0.24)',
-        'card-hover': '0 3px 8px rgb(6 27 23 / 0.10), 0 16px 34px -14px rgb(6 27 23 / 0.30)',
+        card: '0 1px 2px rgb(12 29 49 / 0.08), 0 12px 28px -18px rgb(12 29 49 / 0.35)',
+        'card-hover': '0 2px 4px rgb(12 29 49 / 0.10), 0 18px 34px -18px rgb(12 29 49 / 0.42)',
         pop: '0 18px 42px -10px rgb(2 15 12 / 0.48)',
       },
     },
