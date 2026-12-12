@@ -30,14 +30,9 @@
   html.dark [class~="dark:bg-ink-700"] {
     border-color: rgb(78 99 124 / 0.5);
   }
-  /* Reserva espaço para o menu inferior do celular não cobrir o conteúdo. */
+  /* Reserva espaço para as abas de capítulo da base não cobrirem o conteúdo. */
   [data-app-content] {
-    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
-  }
-  @media (min-width: 768px) {
-    [data-app-content] {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
   h1, h2, h3, h4 {
     font-family: 'Space Grotesk', sans-serif;
@@ -274,12 +269,60 @@
     border-bottom-color: rgb(251 247 236 / 0.22);
   }
 
-  /* Menu inferior do celular: borda de capa do livro-caixa. */
-  .ledger-bottom-nav {
-    border-top: 4px double rgb(78 99 124 / 0.4);
+  /* Abas de capítulo na base da página: divisórias de fichário coloridas
+     saindo da folha. A aba aberta é mais alta e saturada, como a divisória
+     do capítulo que está aberto; as outras ficam recolhidas e apagadas. */
+  .ledger-chapter-tabs {
+    background: linear-gradient(to top, rgb(12 29 49 / 0.14), transparent 70%);
+    pointer-events: none;
   }
-  .dark .ledger-bottom-nav {
-    border-top-color: rgb(251 247 236 / 0.22);
+  .dark .ledger-chapter-tabs {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.45), transparent 70%);
+  }
+  .chapter-tab {
+    pointer-events: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.1rem;
+    height: 3.4rem;
+    padding: 0.35rem 0.4rem 0.55rem;
+    border-radius: 14px 14px 0 0;
+    border: 1px solid rgb(12 29 49 / 0.22);
+    border-bottom: none;
+    color: rgb(251 247 236 / 0.92);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25), 0 -3px 10px rgb(12 29 49 / 0.18);
+    opacity: 0.82;
+    filter: saturate(0.75);
+    transition: height 160ms ease, opacity 160ms ease, filter 160ms ease;
+  }
+  .chapter-tab:hover { opacity: 0.95; filter: saturate(0.95); }
+  .chapter-tab-active {
+    height: 4.15rem;
+    opacity: 1;
+    filter: none;
+    box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.35), 0 -6px 16px rgb(12 29 49 / 0.28);
+  }
+  .chapter-tab-chapter {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .chapter-tab-home { background: linear-gradient(to bottom, #2e7d5b, #1d5c40); }
+  .chapter-tab-contas { background: linear-gradient(to bottom, #c05a3c, #9c4228); }
+  .chapter-tab-planejar { background: linear-gradient(to bottom, #c99327, #a5761a); }
+  @media (min-width: 768px) {
+    .chapter-tab { height: 3.6rem; font-size: 0.9375rem; }
+    .chapter-tab-active { height: 4.4rem; }
   }
 
   /* Lombada do livro (sidebar desktop): capa escura com filete dourado. */

@@ -1,59 +1,76 @@
 import { NavLink } from 'react-router-dom';
-import { CalendarRange, Home, Receipt, Settings, Tag } from 'lucide-react';
+import { CalendarRange, Home, Receipt } from 'lucide-react';
 
 const ITEMS = [
-  { to: '/', label: 'Início', icon: Home, prefetch: () => import('../../features/dashboard/pages/DashboardPage.jsx') },
-  { to: '/lancamentos', label: 'Contas', icon: Receipt, prefetch: () => import('../../features/lancamentos/pages/LancamentosPage.jsx') },
-  { to: '/planejamento', label: 'Planejar', icon: CalendarRange, prefetch: () => import('../../features/planejamento/pages/PlanejamentoPage.jsx') },
-  { to: '/categorias', label: 'Categ.', ariaLabel: 'Categorias', icon: Tag, prefetch: () => import('../../features/categorias/pages/CategoriasPage.jsx') },
-  { to: '/opcoes', label: 'Opções', icon: Settings, prefetch: () => import('../../features/opcoes/pages/OpcoesPage.jsx') },
+  {
+    to: '/',
+    label: 'Início',
+    chapter: 'Cap. 1',
+    icon: Home,
+    tabClass: 'chapter-tab-home',
+    prefetch: () => import('../../features/dashboard/pages/DashboardPage.jsx'),
+  },
+  {
+    to: '/lancamentos',
+    label: 'Contas',
+    chapter: 'Cap. 2',
+    icon: Receipt,
+    tabClass: 'chapter-tab-contas',
+    prefetch: () => import('../../features/lancamentos/pages/LancamentosPage.jsx'),
+  },
+  {
+    to: '/planejamento',
+    label: 'Planejar',
+    chapter: 'Cap. 3',
+    icon: CalendarRange,
+    tabClass: 'chapter-tab-planejar',
+    prefetch: () => import('../../features/planejamento/pages/PlanejamentoPage.jsx'),
+  },
 ];
 
 /**
- * Menu inferior do celular (< md). Desktop usa <Sidebar />.
- * Cinco itens em colunas iguais, rótulo curto truncável e safe-area:
- * nada quebra nem cobre o conteúdo (o layout reserva o padding inferior).
+ * Abas de capítulo coloridas saindo da base da página, como divisórias
+ * de fichário — a ideia A do protótipo, embaixo. Só as três áreas do
+ * dia a dia: Categorias mora dentro de Opções e Opções fica no topo,
+ * ao lado do modo noturno. No desktop as abas ficam centradas, na
+ * largura da folha.
  */
 export default function BottomNav() {
   return (
     <nav
       data-bottom-navigation
-      aria-label="Principal"
-      className="ledger-bottom-nav fixed bottom-0 left-0 right-0 z-20 flex bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:bg-ink-900/95 md:hidden"
+      aria-label="Capítulos do livro-caixa"
+      className="ledger-chapter-tabs fixed bottom-0 left-0 right-0 z-20 px-2 pb-[env(safe-area-inset-bottom)] sm:px-4"
     >
-      {ITEMS.map((item) => {
-        const Icon = item.icon;
-        return (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to === '/'}
-            aria-label={item.ariaLabel || item.label}
-            onMouseEnter={() => { item.prefetch().catch(() => {}); }}
-            onFocus={() => { item.prefetch().catch(() => {}); }}
-            onTouchStart={() => { item.prefetch().catch(() => {}); }}
-            className={({ isActive }) =>
-              `flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5 py-2 font-medium ${
-                isActive ? 'text-ink-900 dark:text-paper' : 'text-ink-500 dark:text-ink-300'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <span
-                  className={`flex h-7 w-11 max-w-full items-center justify-center rounded-[9px] transition-colors ${
-                    isActive ? 'bg-ink text-paper shadow-card dark:bg-paper dark:text-ink-900' : ''
-                  }`}
-                >
-                  <Icon size={19} strokeWidth={isActive ? 2.25 : 1.75} />
-                </span>
-                {/* 0.625rem de propósito: text-[10px] é forçado a 14px no CSS global e quebrava o menu */}
-                <span className="w-full truncate text-center text-[0.625rem] leading-none">{item.label}</span>
-              </>
-            )}
-          </NavLink>
-        );
-      })}
+      <div className="mx-auto flex max-w-2xl items-end gap-1.5 sm:gap-2.5">
+        {ITEMS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              aria-label={item.label}
+              onMouseEnter={() => { item.prefetch().catch(() => {}); }}
+              onFocus={() => { item.prefetch().catch(() => {}); }}
+              onTouchStart={() => { item.prefetch().catch(() => {}); }}
+              className={({ isActive }) =>
+                `chapter-tab ${item.tabClass} ${isActive ? 'chapter-tab-active' : ''}`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className="chapter-tab-chapter" aria-hidden="true">{item.chapter}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <Icon size={17} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </div>
     </nav>
   );
 }

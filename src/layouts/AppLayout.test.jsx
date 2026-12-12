@@ -17,7 +17,7 @@ async function renderHtml(element) {
       write(chunk, _encoding, callback) {
         html += chunk.toString();
         callback();
-        if (html.includes('Abrindo o capítulo') && html.includes('data-bottom-navigation')) resolve(html);
+        if (html.includes('Abrindo o capítulo') && html.includes('data-bottom-navigation') && html.includes('Planejar')) resolve(html);
       },
     });
     const { pipe, abort } = renderToPipeableStream(element, {
@@ -29,7 +29,7 @@ async function renderHtml(element) {
 }
 
 describe('navegação sem tela branca', () => {
-  it('mantém a navegação anterior visível enquanto a página carrega', async () => {
+  it('mantém as abas de capítulo visíveis enquanto a página carrega', async () => {
     const html = await renderHtml(
       <MemoryRouter initialEntries={['/lancamentos']}>
         <Routes>
@@ -39,11 +39,13 @@ describe('navegação sem tela branca', () => {
         </Routes>
       </MemoryRouter>
     );
-    expect(html).toContain('data-sidebar');
+    expect(html).not.toContain('data-sidebar');
     expect(html).toContain('data-bottom-navigation');
     expect(html).toContain('Contas');
     expect(html).toContain('Planejar');
-    expect(html).toContain('Categorias');
+    expect(html).toContain('Início');
+    expect(html).not.toContain('Categorias');
+    expect(html).not.toContain('>Opções<');
     expect(html).toContain('Abrindo o capítulo');
     expect(html).not.toContain('Recolher menu lateral');
   });

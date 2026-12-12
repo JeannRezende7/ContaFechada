@@ -223,12 +223,12 @@ export default function OpcoesPage() {
             </span>
             <span className="text-sm font-semibold text-ledger-700 dark:text-ledger-400">Trocar</span>
           </button>
-          <Link to="/categorias" className="flex items-center justify-between gap-3 border-t border-ink-100 p-4 dark:border-ink-900">
+          <Link to="/categorias" aria-label="Abrir categorias" onMouseEnter={() => { import('../../categorias/pages/CategoriasPage.jsx').catch(() => {}); }} onFocus={() => { import('../../categorias/pages/CategoriasPage.jsx').catch(() => {}); }} onTouchStart={() => { import('../../categorias/pages/CategoriasPage.jsx').catch(() => {}); }} className="flex items-center justify-between gap-3 border-t border-ink-100 p-4 dark:border-ink-900">
             <span className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ledger-50 text-ledger-600"><Tag size={16} /></span>
               <span>
                 <span className="block text-sm font-semibold text-ink-900 dark:text-ink-50">Categorias</span>
-                <span className="block text-xs text-ink-500 dark:text-ink-100">Marcadores para organizar suas contas</span>
+                <span className="block text-xs text-ink-500 dark:text-ink-100">Criar, editar e organizar os marcadores das suas contas</span>
               </span>
             </span>
             <ChevronRight size={16} className="text-ink-300" />
