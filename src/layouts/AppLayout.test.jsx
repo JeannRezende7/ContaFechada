@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { renderToPipeableStream } from 'react-dom/server';
+import { Writable } from 'node:stream';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import AppLayout from './AppLayout.jsx';
+
+// Página que nunca termina de carregar: reproduz o clique num menu cuja
+// tela ainda está baixando. A barra lateral precisa continuar na tela.
+function PaginaCarregando() {
+  throw new Promise(() => {});
+}
+
+async function renderHtml(element) {
+  return new Promise((resolve, reject) => {
+    let html = '';
+    const sink = new Writable({
+      write(chunk, _encoding, callback) {
+        html += chunk.toString();
+        callback();
+        if (html.includes('Abrindo o capítulo')) resolve(html);
+      },
+    });
+    const { pipe, abort } = renderToPipeableStream(element, {
+      onShellReady() { pipe(sink); },
+      onError: reject,
+    });
+    setTimeout(() => { abort(); resolve(html); }, 3000);
+  });
+}
+
+describe('navegação sem tela branca', () => {
+  it('mantém a barra lateral visível enquanto a página carrega', async () => {
+    const html = await renderHtml(
+      <MemoryRouter initialEntries={['/lancamentos']}>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/lancamentos" element={<PaginaCarregando />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+    expect(html).toContain('data-sidebar');
+    expect(html).toContain('Contas');
+    expect(html).toContain('Planejar');
+    expect(html).toContain('Abrindo o capítulo');
+    expect(html).toContain('Recolher menu lateral');
+  });
+});

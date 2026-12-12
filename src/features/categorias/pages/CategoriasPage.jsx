@@ -7,11 +7,15 @@ import { getIcon } from '../iconMap.js';
 import CategoriaModal from '../components/CategoriaModal.jsx';
 import Topbar from '../../../components/layout/Topbar.jsx';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
+import LoadingScreen from '../../../components/ui/LoadingScreen.jsx';
+import { useConfirm } from '../../../contexts/ConfirmContext.jsx';
 
 export default function CategoriasPage() {
   const { user } = useAuth();
+  const confirm = useConfirm();
   const uid = user?.uid;
   const [categorias, setCategorias] = useState([]);
+  const [carregado, setCarregado] = useState(false);
   const [tab, setTab] = useState('despesa');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -27,8 +31,12 @@ export default function CategoriasPage() {
   useEffect(() => {
     if (!uid) return;
     (async () => {
-      await repositories.categorias.ensureDefaults(uid);
-      await reload();
+      try {
+        await repositories.categorias.ensureDefaults(uid);
+        await reload();
+      } finally {
+        setCarregado(true);
+      }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid]);
@@ -63,8 +71,10 @@ export default function CategoriasPage() {
     setModalOpen(true);
   }
 
-  async function handleDelete(id) {
-    await repositories.categorias.remove(uid, id);
+  async function handleDelete(categoria) {
+    const ok = await confirm(`Excluir a categoria "${categoria.nome}"? As contas já anotadas nela não são apagadas.`);
+    if (!ok) return;
+    await repositories.categorias.remove(uid, categoria.id);
     reload();
   }
 
@@ -118,6 +128,15 @@ export default function CategoriasPage() {
     }
   }
 
+  if (!carregado) {
+    return (
+      <>
+        <Topbar title="Categorias" icon={Tag} />
+        <LoadingScreen />
+      </>
+    );
+  }
+
   return (
     <>
       <Topbar title="Categorias" icon={Tag} />
@@ -167,7 +186,7 @@ export default function CategoriasPage() {
                 data-category-id={c.id}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') openEdit(c); }}
+                onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openEdit(c); } }}
                 className={`flex select-none flex-col items-center gap-1 rounded-xl px-1 py-1 transition ${draggingId === c.id ? 'z-10 scale-105 bg-ledger-50/70 shadow-card dark:bg-ink-700' : ''}`}
               >
                 <div
@@ -184,7 +203,7 @@ export default function CategoriasPage() {
                     type="button"
                     onPointerDown={(event) => event.stopPropagation()}
                     onPointerUp={(event) => event.stopPropagation()}
-                    onClick={(event) => { event.stopPropagation(); handleDelete(c.id); }}
+                    onClick={(event) => { event.stopPropagation(); handleDelete(c); }}
                     aria-label={`Excluir ${c.nome}`}
                     className="absolute -right-3 -top-3 flex h-11 w-11 items-center justify-center rounded-full text-ink-300 transition-colors hover:text-signal-500"
                   >

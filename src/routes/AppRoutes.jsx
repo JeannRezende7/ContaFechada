@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import ProtectedRoute from './ProtectedRoute.jsx';
-import AppLayout from '../layouts/AppLayout.jsx';
 import LoadingScreen from '../components/ui/LoadingScreen.jsx';
 import RouteErrorBoundary from '../components/ui/RouteErrorBoundary.jsx';
+import ProtectedRoute from './ProtectedRoute.jsx';
+import AppLayout from '../layouts/AppLayout.jsx';
 import { lazyWithRetry } from '../utils/lazyWithRetry.js';
 
 const DashboardPage = lazyWithRetry(() => import('../features/dashboard/pages/DashboardPage.jsx'));
@@ -24,13 +24,13 @@ const DownloadAppPage = __NATIVE_ANDROID_BUILD__
  * no repositório; URLs antigas voltam para o início em vez de quebrar.
  */
 export default function AppRoutes() {
+  // Sem Suspense/limite de erro em volta de tudo: eles vivem dentro do
+  // AppLayout, para a barra lateral não sumir (tela branca) ao trocar de menu.
   return (
-    <RouteErrorBoundary>
-      <Suspense fallback={<LoadingScreen />}>
-        <Routes>
-          <Route path="/termos" element={<TermosPage />} />
-          <Route path="/privacidade" element={<PrivacidadePage />} />
-          {!__NATIVE_ANDROID_BUILD__ && <Route path="/baixar-app" element={<DownloadAppPage />} />}
+    <Routes>
+          <Route path="/termos" element={<RouteErrorBoundary><Suspense fallback={<LoadingScreen />}><TermosPage /></Suspense></RouteErrorBoundary>} />
+          <Route path="/privacidade" element={<RouteErrorBoundary><Suspense fallback={<LoadingScreen />}><PrivacidadePage /></Suspense></RouteErrorBoundary>} />
+          {!__NATIVE_ANDROID_BUILD__ && <Route path="/baixar-app" element={<RouteErrorBoundary><Suspense fallback={<LoadingScreen />}><DownloadAppPage /></Suspense></RouteErrorBoundary>} />}
 
           <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route path="/" element={<DashboardPage />} />
@@ -42,8 +42,6 @@ export default function AppRoutes() {
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
-    </RouteErrorBoundary>
+    </Routes>
   );
 }
