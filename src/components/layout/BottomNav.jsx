@@ -5,7 +5,6 @@ const ITEMS = [
   {
     to: '/',
     label: 'Início',
-    chapter: 'Cap. 1',
     icon: Home,
     tabClass: 'chapter-tab-home',
     prefetch: () => import('../../features/dashboard/pages/DashboardPage.jsx'),
@@ -13,7 +12,6 @@ const ITEMS = [
   {
     to: '/lancamentos',
     label: 'Contas',
-    chapter: 'Cap. 2',
     icon: Receipt,
     tabClass: 'chapter-tab-contas',
     prefetch: () => import('../../features/lancamentos/pages/LancamentosPage.jsx'),
@@ -21,7 +19,6 @@ const ITEMS = [
   {
     to: '/planejamento',
     label: 'Planejar',
-    chapter: 'Cap. 3',
     icon: CalendarRange,
     tabClass: 'chapter-tab-planejar',
     prefetch: () => import('../../features/planejamento/pages/PlanejamentoPage.jsx'),
@@ -60,7 +57,6 @@ export default function BottomNav() {
             >
               {({ isActive }) => (
                 <>
-                  <span className="chapter-tab-chapter" aria-hidden="true">{item.chapter}</span>
                   <span className="flex min-w-0 items-center gap-1.5">
                     <Icon size={17} strokeWidth={isActive ? 2.25 : 1.75} className="shrink-0" />
                     <span className="truncate">{item.label}</span>
