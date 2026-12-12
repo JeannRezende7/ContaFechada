@@ -17,7 +17,7 @@ export default function ModalHeader({
           type="button"
           onClick={onBack}
           aria-label="Cancelar e voltar"
-          className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-ink-100 bg-ink-50 px-4 text-sm font-semibold text-ink-500 hover:bg-ink-100 dark:border-ink-900 dark:bg-ink-900 dark:text-ink-100"
+          className="btn-quiet min-h-12"
         >
           <X size={18} /> Cancelar
         </button>
@@ -26,13 +26,13 @@ export default function ModalHeader({
             type={actionType}
             onClick={onAction}
             disabled={actionDisabled}
-            className="min-h-12 rounded-xl bg-ledger-500 px-4 text-sm font-semibold text-white shadow-card hover:bg-ledger-600 disabled:cursor-wait disabled:opacity-50"
+            className="btn-primary min-h-12"
           >
             {actionLabel}
           </button>
         )}
       </div>
-      <h2 className="mt-2 font-display text-lg font-semibold text-ink-900 dark:text-ink-50">
+      <h2 className="mt-3 font-chapter text-xl font-semibold text-ink-900 dark:text-ink-50">
         {title}
       </h2>
     </header>

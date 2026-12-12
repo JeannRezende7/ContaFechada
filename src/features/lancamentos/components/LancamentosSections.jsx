@@ -5,7 +5,7 @@ import LancamentoRow from './LancamentoRow.jsx';
 
 export function LancamentoTabs({ tab, onChange }) {
   return (
-    <div className="flex gap-2 mb-4">
+    <div className="segmented mb-4" role="group" aria-label="Tipo de anotação">
       <TabButton active={tab === 'despesa'} onClick={() => onChange('despesa')} expense>
         Despesas
       </TabButton>
@@ -17,17 +17,9 @@ export function LancamentoTabs({ tab, onChange }) {
 }
 
 function TabButton({ active, onClick, children, expense = false }) {
-  const activeClass = expense
-    ? 'bg-expense-500 text-white shadow-card'
-    : 'bg-ledger-500 text-white shadow-card';
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex-1 rounded-xl py-2.5 md:py-3 text-sm md:text-base font-medium transition-colors ${
-        active ? activeClass : 'bg-ink-50 text-ink-500 dark:bg-ink-700 dark:text-ink-100'
-      }`}
-    >
+    <button type="button" onClick={onClick} aria-pressed={active}>
+      <span className={`mr-2 inline-block h-2 w-2 rounded-full align-middle ${expense ? 'bg-expense-500' : 'bg-ledger-600'}`} aria-hidden="true" />
       {children}
     </button>
   );
@@ -41,8 +33,8 @@ export function LancamentosSearch({ busca, onChange, filtersOpen, filtersActive,
         <input
           value={busca}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="Buscar por nome ou categoria"
-          className="w-full rounded-pill border border-ink-100 bg-white dark:bg-ink-900 dark:border-ink-700 text-ink-900 dark:text-ink-50 pl-10 pr-4 py-2.5 text-sm focus:border-ledger-500 transition-colors"
+          placeholder="Buscar uma anotação"
+          className="field pl-10"
         />
       </div>
       <button
@@ -50,14 +42,14 @@ export function LancamentosSearch({ busca, onChange, filtersOpen, filtersActive,
         onClick={onToggleFilters}
         aria-label="Abrir filtros"
         aria-expanded={filtersOpen}
-        className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
+        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border transition-colors ${
           filtersOpen || filtersActive
-            ? 'border-ledger-500 bg-ledger-500 text-white'
-            : 'border-ink-100 bg-white text-ink-300 hover:text-ledger-600 dark:border-ink-700 dark:bg-ink-900'
+            ? 'border-ink bg-ink text-paper dark:border-paper dark:bg-paper dark:text-ink-900'
+            : 'border-ink-100 bg-white text-ink-500 hover:text-ink-900 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100'
         }`}
       >
         <SlidersHorizontal size={17} strokeWidth={2} />
-        {filtersActive && !filtersOpen && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-ledger-500 dark:border-ink-900" />}
+        {filtersActive && !filtersOpen && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-clay-500 dark:border-ink-900" />}
       </button>
     </div>
   );
@@ -74,10 +66,10 @@ const QUICK_FILTERS = [
 export function LancamentosFilters({ open, quickFilter, categoryFilter, categorias, onQuickChange, onCategoryChange, onClear }) {
   if (!open) return null;
   return (
-    <div className="mb-4 rounded-card bg-white p-3 shadow-card dark:bg-ink-700 sm:p-4">
+    <div className="ledger-card mb-4 rounded-card bg-white p-4 shadow-card dark:bg-ink-700">
       <div className="mb-3 flex items-center justify-between gap-3">
         <p className="text-sm font-medium text-ink-900 dark:text-ink-50">Filtrar lançamentos</p>
-        <button type="button" onClick={onClear} className="text-xs text-ledger-600 hover:underline">Limpar</button>
+        <button type="button" onClick={onClear} className="text-xs font-semibold text-ink-500 underline underline-offset-4 hover:text-ink-900 dark:text-ink-100">Limpar</button>
       </div>
       <div className="space-y-3">
         <div>
@@ -89,10 +81,10 @@ export function LancamentosFilters({ open, quickFilter, categoryFilter, categori
                 type="button"
                 aria-pressed={quickFilter === filter.key}
                 onClick={() => onQuickChange(filter.key)}
-                className={`rounded-pill px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`min-h-11 rounded-[9px] border px-3 py-2 text-xs font-semibold transition-colors ${
                   quickFilter === filter.key
-                    ? 'bg-ledger-500 text-white'
-                    : 'bg-ink-50 text-ink-500 hover:text-ledger-600 dark:bg-ink-900 dark:text-ink-100'
+                    ? 'border-ink bg-ink text-paper dark:border-paper dark:bg-paper dark:text-ink-900'
+                    : 'border-ink-100 bg-white text-ink-500 hover:text-ink-900 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100'
                 }`}
               >
                 {filter.label}
@@ -126,10 +118,10 @@ export function LancamentosActions({ filteredCount, onNew }) {
       <button
         type="button"
         onClick={onNew}
-        className="flex shrink-0 items-center gap-1.5 rounded-pill bg-ledger-500 text-white pl-3.5 pr-4 py-2.5 text-sm font-semibold hover:bg-ledger-600 hover:shadow-card-hover transition-all"
+        className="btn-primary shrink-0 px-5"
       >
         <Plus size={16} strokeWidth={2.25} />
-        Anotar
+        Anotar conta
       </button>
     </div>
   );
@@ -164,14 +156,14 @@ export function LancamentosList({
       ))}
       {totalCount === 0 && (
         <div className="flex flex-col items-center gap-3 text-center py-14 px-4">
-          <span className="w-12 h-12 rounded-full bg-ledger-50 text-ledger-500 flex items-center justify-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-paper-dim text-ink-500 dark:bg-ink-900 dark:text-ink-100">
             <BookOpenCheck size={22} strokeWidth={1.75} />
           </span>
           <p className="text-sm text-ink-300 max-w-[220px]">
             Nenhuma anotação aqui ainda. Comece pela primeira conta ou receita deste capítulo.
           </p>
-          <button type="button" onClick={onNew} className="text-sm font-medium text-ledger-600 hover:underline">
-            + Anotar agora
+          <button type="button" onClick={onNew} className="btn-ink">
+            Anotar a primeira
           </button>
         </div>
       )}
@@ -219,7 +211,7 @@ export function ActiveRecurrences({ items, onSelect, onEnd }) {
                   onEnd(item);
                 }}
                 aria-label="Encerrar conta repetida"
-                className="flex items-center gap-1 text-xs text-signal-500 hover:bg-signal-50 rounded-pill px-2 py-1 transition-colors"
+                className="flex min-h-11 items-center gap-1 rounded-[9px] px-2 py-1 text-xs font-semibold text-signal-500 transition-colors hover:bg-signal-50 dark:hover:bg-ink-900"
               >
                 <X size={13} strokeWidth={2.25} />
                 Encerrar

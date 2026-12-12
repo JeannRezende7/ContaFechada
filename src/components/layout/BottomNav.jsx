@@ -25,15 +25,15 @@ export default function BottomNav() {
             end={item.to === '/'}
             className={({ isActive }) =>
               `flex flex-1 min-w-0 flex-col items-center gap-1 py-2.5 px-0.5 text-[10px] font-medium ${
-                isActive ? 'text-ledger-600 dark:text-ledger-400' : 'text-ink-500 dark:text-ink-300'
+                isActive ? 'text-ink-900 dark:text-paper' : 'text-ink-500 dark:text-ink-300'
               }`
             }
           >
             {({ isActive }) => (
               <>
                 <span
-                  className={`flex items-center justify-center w-9 h-6 rounded-pill transition-colors ${
-                    isActive ? 'bg-ledger-500 text-white shadow-card' : ''
+                  className={`flex items-center justify-center h-7 w-11 rounded-[9px] transition-colors ${
+                    isActive ? 'bg-ink text-paper shadow-card dark:bg-paper dark:text-ink-900' : ''
                   }`}
                 >
                   <Icon size={19} strokeWidth={isActive ? 2.25 : 1.75} />

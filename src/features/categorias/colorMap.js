@@ -7,26 +7,26 @@
  * when creating a custom category.
  */
 /**
- * `hex` mirrors `dot` as an actual color value (not a Tailwind class) — SVG
- * chart libraries (recharts) set `fill` as a style/attribute, so a class name
- * has no effect there the way it does on a `<span>`.
+ * `hex` mirrors `dot` for SVG charts. `marker` is the quiet paper-tint
+ * treatment used for category icons: a fichário tab, not a saturated disc.
+ * All category colors are muted ledger inks so they sit on cream paper.
  */
 export const COLOR_MAP = {
-  verde: { dot: 'bg-ledger-600', chipBg: 'bg-ledger-50 dark:bg-ledger-700/20', chipText: 'text-ledger-700 dark:text-ledger-400', hex: '#059669' },
-  verdeClaro: { dot: 'bg-ledger-400', chipBg: 'bg-ledger-50 dark:bg-ledger-700/20', chipText: 'text-ledger-600 dark:text-ledger-400', hex: '#34D399' },
-  menta: { dot: 'bg-mint-500', chipBg: 'bg-mint-50 dark:bg-mint-700/20', chipText: 'text-mint-700 dark:text-mint-500', hex: '#14B8A6' },
-  azul: { dot: 'bg-indigo-600', chipBg: 'bg-indigo-50 dark:bg-indigo-950/40', chipText: 'text-indigo-700 dark:text-indigo-300', hex: '#4F46E5' },
-  azulClaro: { dot: 'bg-cyan-600', chipBg: 'bg-cyan-50 dark:bg-cyan-950/40', chipText: 'text-cyan-700 dark:text-cyan-300', hex: '#0891B2' },
-  cinza: { dot: 'bg-slate-500', chipBg: 'bg-slate-100 dark:bg-slate-900/60', chipText: 'text-slate-700 dark:text-slate-300', hex: '#64748B' },
-  roxo: { dot: 'bg-purple-500', chipBg: 'bg-purple-50 dark:bg-purple-950/40', chipText: 'text-purple-700 dark:text-purple-300', hex: '#A855F7' },
-  amarelo: { dot: 'bg-amber-500', chipBg: 'bg-amber-50 dark:bg-amber-950/40', chipText: 'text-amber-700 dark:text-amber-300', hex: '#F59E0B' },
-  vermelho: { dot: 'bg-rose-500', chipBg: 'bg-rose-50 dark:bg-rose-950/40', chipText: 'text-rose-700 dark:text-rose-300', hex: '#F43F5E' },
-  dourado: { dot: 'bg-gold-500', chipBg: 'bg-gold-50 dark:bg-gold-700/20', chipText: 'text-gold-700 dark:text-gold-500', hex: '#CA8A04' },
-  rosa: { dot: 'bg-pink-500', chipBg: 'bg-pink-50 dark:bg-pink-950/40', chipText: 'text-pink-700 dark:text-pink-300', hex: '#EC4899' },
-  laranja: { dot: 'bg-orange-500', chipBg: 'bg-orange-50 dark:bg-orange-950/40', chipText: 'text-orange-700 dark:text-orange-300', hex: '#F97316' },
-  violeta: { dot: 'bg-violet-500', chipBg: 'bg-violet-50 dark:bg-violet-950/40', chipText: 'text-violet-700 dark:text-violet-300', hex: '#8B5CF6' },
-  lima: { dot: 'bg-lime-500', chipBg: 'bg-lime-50 dark:bg-lime-950/40', chipText: 'text-lime-700 dark:text-lime-300', hex: '#84CC16' },
-  fucsia: { dot: 'bg-fuchsia-500', chipBg: 'bg-fuchsia-50 dark:bg-fuchsia-950/40', chipText: 'text-fuchsia-700 dark:text-fuchsia-300', hex: '#D946EF' },
+  verde: { dot: 'bg-[#2F6B4F]', marker: 'bg-[#EAF3EC] text-[#2F6B4F] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#EAF3EC] dark:bg-ink-900', chipText: 'text-[#2F6B4F] dark:text-paper', hex: '#2F6B4F' },
+  verdeClaro: { dot: 'bg-[#5E8A6B]', marker: 'bg-[#EDF4EE] text-[#5E8A6B] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#EDF4EE] dark:bg-ink-900', chipText: 'text-[#5E8A6B] dark:text-paper', hex: '#5E8A6B' },
+  menta: { dot: 'bg-[#4E7D74]', marker: 'bg-[#EAF1EE] text-[#4E7D74] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#EAF1EE] dark:bg-ink-900', chipText: 'text-[#4E7D74] dark:text-paper', hex: '#4E7D74' },
+  azul: { dot: 'bg-[#31597D]', marker: 'bg-[#E9EEF3] text-[#31597D] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#E9EEF3] dark:bg-ink-900', chipText: 'text-[#31597D] dark:text-paper', hex: '#31597D' },
+  azulClaro: { dot: 'bg-[#5B7E99]', marker: 'bg-[#EDF2F5] text-[#5B7E99] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#EDF2F5] dark:bg-ink-900', chipText: 'text-[#5B7E99] dark:text-paper', hex: '#5B7E99' },
+  cinza: { dot: 'bg-[#66727E]', marker: 'bg-[#EEF0F1] text-[#66727E] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#EEF0F1] dark:bg-ink-900', chipText: 'text-[#66727E] dark:text-paper', hex: '#66727E' },
+  roxo: { dot: 'bg-[#665A7A]', marker: 'bg-[#EFECF2] text-[#665A7A] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#EFECF2] dark:bg-ink-900', chipText: 'text-[#665A7A] dark:text-paper', hex: '#665A7A' },
+  amarelo: { dot: 'bg-[#9A7420]', marker: 'bg-[#F7EFD8] text-[#9A7420] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#F7EFD8] dark:bg-ink-900', chipText: 'text-[#9A7420] dark:text-paper', hex: '#9A7420' },
+  vermelho: { dot: 'bg-[#A34A3C]', marker: 'bg-[#F8ECE8] text-[#A34A3C] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#F8ECE8] dark:bg-ink-900', chipText: 'text-[#A34A3C] dark:text-paper', hex: '#A34A3C' },
+  dourado: { dot: 'bg-[#8A6A1F]', marker: 'bg-[#F6EED6] text-[#8A6A1F] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#F6EED6] dark:bg-ink-900', chipText: 'text-[#8A6A1F] dark:text-paper', hex: '#8A6A1F' },
+  rosa: { dot: 'bg-[#A66A72]', marker: 'bg-[#F6ECEC] text-[#A66A72] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#F6ECEC] dark:bg-ink-900', chipText: 'text-[#A66A72] dark:text-paper', hex: '#A66A72' },
+  laranja: { dot: 'bg-[#B45F32]', marker: 'bg-[#F8EBDD] text-[#B45F32] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#F8EBDD] dark:bg-ink-900', chipText: 'text-[#B45F32] dark:text-paper', hex: '#B45F32' },
+  violeta: { dot: 'bg-[#71648A]', marker: 'bg-[#F0EDF4] text-[#71648A] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#F0EDF4] dark:bg-ink-900', chipText: 'text-[#71648A] dark:text-paper', hex: '#71648A' },
+  lima: { dot: 'bg-[#71804A]', marker: 'bg-[#EFF2E6] text-[#71804A] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#EFF2E6] dark:bg-ink-900', chipText: 'text-[#71804A] dark:text-paper', hex: '#71804A' },
+  fucsia: { dot: 'bg-[#8A5A72]', marker: 'bg-[#F4EBEF] text-[#8A5A72] dark:bg-ink-900 dark:text-paper', chipBg: 'bg-[#F4EBEF] dark:bg-ink-900', chipText: 'text-[#8A5A72] dark:text-paper', hex: '#8A5A72' },
 };
 
 export function getColor(corKey) {

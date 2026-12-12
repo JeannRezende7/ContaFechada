@@ -1,10 +1,10 @@
 import { formatCurrency } from '../../utils/formatCurrency.js';
 
 const TONES = {
-  neutral: { text: 'text-ink-900 dark:text-ink-50', badge: 'bg-ink-50 dark:bg-ink-900 text-ink-500' },
-  positive: { text: 'text-ledger-600', badge: 'bg-ledger-50 text-ledger-600' },
-  negative: { text: 'text-signal-500', badge: 'bg-signal-50 text-signal-500' },
-  pending: { text: 'text-pending-500', badge: 'bg-clay-50 text-clay-500' },
+  neutral: { text: 'text-ink-900 dark:text-ink-50', badge: 'text-ink-500 dark:text-ink-100' },
+  positive: { text: 'text-ledger-600 dark:text-ledger-400', badge: 'text-ledger-600 dark:text-ledger-400' },
+  negative: { text: 'text-signal-500 dark:text-signal-400', badge: 'text-signal-500 dark:text-signal-400' },
+  pending: { text: 'text-pending-600 dark:text-pending-400', badge: 'text-pending-600 dark:text-pending-400' },
 };
 
 /** A small stat tile (label + money value + optional icon badge/hint) used across summary rows. */
@@ -15,7 +15,7 @@ export default function IndicatorCard({ label, value, tone = 'neutral', hint, ic
       <div className="relative flex min-h-10 w-full items-center justify-center px-5 sm:min-h-8 sm:px-7">
         <span className="chapter-label max-w-full leading-tight text-ink-500 dark:text-ink-300">{label}</span>
         {Icon && (
-          <span className={`absolute right-0 w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center shrink-0 ${t.badge}`}>
+          <span className={`absolute right-0 flex shrink-0 items-center justify-center ${t.badge}`}>
             <Icon size={11} strokeWidth={2} className="sm:hidden" />
             <Icon size={14} strokeWidth={2} className="hidden sm:block md:w-4 md:h-4" />
           </span>

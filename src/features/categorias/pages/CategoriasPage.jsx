@@ -177,8 +177,8 @@ export default function CategoriasPage() {
                   onPointerUp={() => finishDragging(c)}
                   onPointerCancel={() => { dragStart.current = null; setDraggingId(null); }}
                 >
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-full ${color.dot}`}>
-                    <Icon size={22} strokeWidth={2} className="text-white" />
+                  <div className={`category-tab flex h-12 w-12 items-center justify-center ${color.marker}`}>
+                    <Icon size={22} strokeWidth={2}  />
                   </div>
                   <button
                     type="button"

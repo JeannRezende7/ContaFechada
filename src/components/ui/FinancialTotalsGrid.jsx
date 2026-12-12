@@ -1,6 +1,9 @@
-import { ArrowDownCircle, ArrowUpCircle, Wallet } from 'lucide-react';
-import IndicatorCard from './IndicatorCard.jsx';
+import { formatCurrency } from '../../utils/formatCurrency.js';
 
+/**
+ * Resumo do capítulo numa folha só, como as linhas finais do livro-caixa:
+ * entrou, saiu e o que sobra (ou falta), sem cartões coloridos competindo.
+ */
 export default function FinancialTotalsGrid({
   incomeLabel,
   incomeValue,
@@ -8,25 +11,33 @@ export default function FinancialTotalsGrid({
   expenseValue,
   balanceLabel,
   balanceValue,
-  expenseTone = 'negative',
-  balanceTone,
   incomeHint,
   expenseHint,
   className = '',
 }) {
+  const falta = balanceValue < 0;
   return (
-    <div className={`grid grid-cols-2 gap-2 md:gap-3 ${className}`}>
-      <IndicatorCard label={incomeLabel} value={incomeValue} tone="positive" icon={ArrowUpCircle} hint={incomeHint} />
-      <IndicatorCard label={expenseLabel} value={expenseValue} tone={expenseTone} icon={ArrowDownCircle} hint={expenseHint} />
-      <div className="col-span-2 mx-auto w-[68%] min-w-0 sm:w-[48%]">
-        <IndicatorCard
-          label={balanceLabel}
-          value={balanceValue}
-          tone={balanceTone ?? (balanceValue < 0 ? 'negative' : 'positive')}
-          icon={Wallet}
-          emphasis
-        />
+    <section aria-label="Resumo do período" className={`ledger-card rounded-card bg-white px-4 py-2 shadow-card dark:bg-ink-700 sm:px-5 ${className}`}>
+      <div className="summary-line border-b border-dashed border-ink-100 dark:border-ink-900">
+        <span className="text-sm text-ink-500 dark:text-ink-100">
+          {incomeLabel}
+          {incomeHint && <span className="block text-xs text-ink-300">{incomeHint}</span>}
+        </span>
+        <span className="money text-base font-semibold text-ledger-600 dark:text-ledger-400">{formatCurrency(incomeValue)}</span>
       </div>
-    </div>
+      <div className="summary-line border-b border-dashed border-ink-100 dark:border-ink-900">
+        <span className="text-sm text-ink-500 dark:text-ink-100">
+          {expenseLabel}
+          {expenseHint && <span className="block text-xs text-ink-300">{expenseHint}</span>}
+        </span>
+        <span className="money text-base font-semibold text-ink-900 dark:text-ink-50">{formatCurrency(expenseValue)}</span>
+      </div>
+      <div className="summary-line">
+        <span className="font-chapter text-base font-semibold text-ink-900 dark:text-ink-50">{balanceLabel}</span>
+        <span className={`money balance-double-underline px-1 text-lg font-bold ${falta ? 'text-signal-500 dark:text-signal-400' : 'text-ledger-600 dark:text-ledger-400'}`}>
+          {formatCurrency(balanceValue)}
+        </span>
+      </div>
+    </section>
   );
 }

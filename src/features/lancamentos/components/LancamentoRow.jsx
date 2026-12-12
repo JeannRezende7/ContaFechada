@@ -29,11 +29,11 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
         )}
         <span
           className={`category-tab w-8 h-8 sm:w-9 sm:h-9 md:w-11 md:h-11 flex items-center justify-center shrink-0 ${
-            categoria ? getColor(categoria.corKey).dot : isReceita ? 'bg-ledger-50 text-ledger-600' : 'bg-ink-50 dark:bg-ink-900 text-ink-500'
+            categoria ? getColor(categoria.corKey).marker : isReceita ? 'bg-ledger-50 text-ledger-600 dark:bg-ink-900 dark:text-ledger-400' : 'bg-paper-dim text-ink-500 dark:bg-ink-900 dark:text-ink-100'
           }`}
         >
           {categoria ? (
-            <CategoriaIcon size={16} strokeWidth={2.25} className="text-white md:w-5 md:h-5" />
+            <CategoriaIcon size={16} strokeWidth={2} className="md:w-5 md:h-5" />
           ) : (
             <Icon size={17} strokeWidth={2} className="md:w-5 md:h-5" />
           )}
@@ -42,7 +42,7 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
           <p className="text-sm md:text-base font-medium text-ink-900 dark:text-ink-50 flex items-center gap-1.5 min-w-0">
             <span className="line-clamp-2 break-words">{lancamento.descricao}</span>
             {lancamento.origemRecorrenciaId && (
-              <span title="Recorrente" className="text-clay-500 shrink-0">
+              <span title="Recorrente" className="text-clay-600 shrink-0">
                 <Repeat size={12} strokeWidth={2.5} />
               </span>
             )}
@@ -52,7 +52,7 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
             {categoria && ` · ${categoria.nome}`}
           </p>
           {lancamento.parcelamentoId && (
-            <p className="flex items-center gap-1 text-xs md:text-sm text-clay-600 mt-0.5">
+            <p className="flex items-center gap-1 text-xs md:text-sm text-ink-500 dark:text-ink-100 mt-0.5">
               <Layers size={11} strokeWidth={2.5} />
               Parcela {lancamento.parcelaAtual}/{lancamento.totalParcelas}
             </p>

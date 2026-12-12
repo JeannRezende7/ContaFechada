@@ -339,8 +339,6 @@ export default function LancamentosPage() {
     <>
       <Topbar title="Contas do mês" icon={Receipt} />
       <div className="mx-auto max-w-4xl p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8">
-        <LancamentoTabs tab={tab} onChange={setTab} />
-
         <PeriodNav
           periodType={periodType}
           anchor={anchor}
@@ -357,13 +355,15 @@ export default function LancamentosPage() {
 
         <FinancialTotalsGrid
           className="mb-4"
-          incomeLabel="Receitas"
+          incomeLabel="Entrou e vai entrar"
           incomeValue={totais.receita}
-          expenseLabel="Despesas"
+          expenseLabel="Saiu e vai sair"
           expenseValue={totais.despesa}
-          balanceLabel="Saldo"
+          balanceLabel={totais.saldo < 0 ? 'Falta neste capítulo' : 'Sobra neste capítulo'}
           balanceValue={totais.saldo}
         />
+
+        <LancamentoTabs tab={tab} onChange={setTab} />
 
         <LancamentosSearch
           busca={busca}

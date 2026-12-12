@@ -5,69 +5,76 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Green-black neutral scale: text and dark surfaces
+        // Tinta azul-marinho e neutros quentes de papel
+        white: '#FFFDF7',
         ink: {
           DEFAULT: '#16283F',
-          50: '#EEF2F7',
-          100: '#D8E1EC',
-          300: '#7E93AB',
+          50: '#F1EBDD',
+          100: '#DED4BF',
+          200: '#C7BCA3',
+          300: '#778394',
           500: '#4E637C',
           700: '#1D3550',
           900: '#0C1D31',
         },
-        // Soft green-white page background
         paper: {
           DEFAULT: '#FBF7EC',
           dim: '#F3EBD8',
         },
-        // Brand green: navigation, selection, actions and positive values
+        // Verde profundo de livro-caixa: ação principal e valores positivos
         ledger: {
-          50: '#E8F9EF',
-          200: '#96E7B5',
-          400: '#19D468',
-          500: '#00B956',
-          600: '#009D49',
-          700: '#087B3E',
+          50: '#EAF3EC',
+          100: '#D7E8DB',
+          200: '#B9D8C2',
+          400: '#5E9B76',
+          500: '#256D46',
+          600: '#1E5B3B',
+          700: '#17452E',
         },
-        // Clear red: negative values, overdue and destructive actions only
+        // Vermelho tijolo contido: negativo, atraso e exclusão
         signal: {
-          50: '#FFF0F0',
-          200: '#FFB8BA',
-          400: '#FF5156',
-          500: '#F62F35',
-          600: '#D91E25',
+          50: '#F9ECE8',
+          100: '#F1D8D2',
+          200: '#E0AEA4',
+          400: '#BE5A49',
+          500: '#A93428',
+          600: '#8C2A20',
+          900: '#571D16',
         },
-        // Expense-type selection. Distinct from destructive/error red.
+        // Despesa usa terracota apagado, nunca vermelho neon
         expense: {
-          50: '#FDECEF',
-          500: '#E8465A',
-          600: '#CE3549',
+          50: '#F7E9E2',
+          500: '#9C4A38',
+          600: '#83402F',
         },
-        // Amber - pending / scheduled
+        // Âmbar de carimbo pendente, escuro o bastante para texto pequeno
         pending: {
-          400: '#F59E0B',
-          500: '#B45309',
-          700: '#92400E',
+          50: '#FAF0DC',
+          200: '#E8CD97',
+          400: '#C98A2D',
+          500: '#9A6214',
+          600: '#85530F',
+          700: '#6E450C',
         },
-        // Orange accent - personality touches: recurring badge, illustrations, highlights
+        // Laranja queimado só para fita e acentos raros
         clay: {
-          50: '#FFF7ED',
-          200: '#FED7AA',
-          400: '#FB923C',
-          500: '#F97316',
-          600: '#EA580C',
+          50: '#F8EBDD',
+          200: '#EBC39B',
+          400: '#C97A3D',
+          500: '#B45F32',
+          600: '#964E28',
         },
-        // Category color: "Outros Recebimentos" (teal, receita subgroup)
         mint: {
-          50: '#F0FDFA',
-          500: '#14B8A6',
-          700: '#0F766E',
+          50: '#EAF1EE',
+          500: '#4E7D74',
+          700: '#385E56',
         },
-        // Category color: "Patrimônio" (gold)
         gold: {
-          50: '#FEFCE8',
-          500: '#CA8A04',
-          700: '#713F12',
+          50: '#F7EFD8',
+          100: '#EFE0B8',
+          500: '#9A7420',
+          700: '#6E5316',
+          900: '#46350D',
         },
       },
       fontFamily: {

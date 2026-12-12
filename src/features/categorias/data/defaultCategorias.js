@@ -12,11 +12,11 @@ export const DEFAULT_CATEGORIAS = [
   item('Outras receitas', 'receita', 'menta', 'tag'),
 
   item('Moradia', 'despesa', 'azul', 'home'),
-  item('Contas da casa', 'despesa', 'azul', 'zap'),
-  item('Mercado e alimentação', 'despesa', 'azul', 'shoppingBasket'),
+  item('Contas da casa', 'despesa', 'dourado', 'zap'),
+  item('Mercado e alimentação', 'despesa', 'verdeClaro', 'shoppingBasket'),
   item('Transporte', 'despesa', 'cinza', 'car'),
-  item('Saúde', 'despesa', 'azulClaro', 'heartPulse'),
+  item('Saúde', 'despesa', 'menta', 'heartPulse'),
   item('Família e filhos', 'despesa', 'roxo', 'sparkles'),
-  item('Lazer', 'despesa', 'roxo', 'clapperboard'),
+  item('Lazer', 'despesa', 'violeta', 'clapperboard'),
   item('Outras despesas', 'despesa', 'cinza', 'tag'),
 ];

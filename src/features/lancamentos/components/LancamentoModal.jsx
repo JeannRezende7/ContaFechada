@@ -218,31 +218,27 @@ export default function LancamentoModal({
           actionDisabled={saving}
         />
 
-        <div className="flex gap-2 mb-4">
+        <div className="segmented mb-4" role="group" aria-label="Tipo da anotação">
           <button
             type="button"
             onClick={() => handleTipoChange('despesa')}
             aria-pressed={form.tipo === 'despesa'}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-colors ${
-              form.tipo === 'despesa' ? 'bg-expense-500 text-white shadow-card' : 'bg-ink-50 dark:bg-ink-900 text-ink-500'
-            }`}
+            className={form.tipo === 'despesa' ? '' : ''}
           >
-            Despesa
+            <span className="mr-2 inline-block h-2 w-2 rounded-full bg-expense-500 align-middle" aria-hidden="true" />Despesa
           </button>
           <button
             type="button"
             onClick={() => handleTipoChange('receita')}
             aria-pressed={form.tipo === 'receita'}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-colors ${
-              form.tipo === 'receita' ? 'bg-ledger-500 text-white' : 'bg-ink-50 dark:bg-ink-900 text-ink-500'
-            }`}
+            className={form.tipo === 'receita' ? '' : ''}
           >
-            Receita
+            <span className="mr-2 inline-block h-2 w-2 rounded-full bg-ledger-600 align-middle" aria-hidden="true" />Receita
           </button>
         </div>
 
         {isNew && (
-          <div className="flex gap-1 mb-4 bg-ink-50 dark:bg-ink-900 rounded-pill p-1">
+          <div className="segmented mb-4" role="group" aria-label="Como esta conta se repete">
             {modosDisponiveis.map((opt) => (
               <button
                 key={opt.key}
@@ -251,9 +247,7 @@ export default function LancamentoModal({
                   if (opt.key === 'simulacao') handleTipoChange('despesa');
                   update('modo', opt.key);
                 }}
-                className={`flex-1 rounded-pill py-1.5 text-xs font-medium transition-colors ${
-                  form.modo === opt.key ? 'bg-ledger-500 text-white shadow-card' : 'text-ink-500 dark:text-ink-100'
-                }`}
+                aria-pressed={form.modo === opt.key}
               >
                 {opt.label}
               </button>
@@ -262,14 +256,14 @@ export default function LancamentoModal({
         )}
 
         {initialData?.origemRecorrenciaId && (
-          <p className="flex items-center gap-1.5 text-xs text-clay-600 bg-clay-50/60 rounded-xl px-3 py-2 mb-3">
+          <p className="flex items-center gap-1.5 text-xs text-ink-500 dark:text-ink-100 bg-paper-dim dark:bg-ink-900 rounded-[10px] px-3 py-2 mb-3">
             <Repeat size={13} strokeWidth={2.25} />
             Gerado de uma recorrência — a edição vale só para este mês.
           </p>
         )}
 
         {initialData?.parcelamentoId && (
-          <p className="flex items-center gap-1.5 text-xs text-clay-600 bg-clay-50/60 rounded-xl px-3 py-2 mb-3">
+          <p className="flex items-center gap-1.5 text-xs text-ink-500 dark:text-ink-100 bg-paper-dim dark:bg-ink-900 rounded-[10px] px-3 py-2 mb-3">
             <Layers size={13} strokeWidth={2.25} />
             Parcela {initialData.parcelaAtual}/{initialData.totalParcelas} — a edição vale só para esta parcela.
           </p>
@@ -277,7 +271,7 @@ export default function LancamentoModal({
 
         <div className="grid grid-cols-2 gap-3 mb-3">
           <div>
-            <label className="block text-xs font-medium text-ink-300 mb-1">
+            <label className="field-label">
               {isNew && ['parcelado', 'simulacao'].includes(form.modo) ? 'Valor total' : 'Valor'}
             </label>
             <input
@@ -289,12 +283,12 @@ export default function LancamentoModal({
               min="0.01"
               value={form.valor}
               onChange={(e) => update('valor', e.target.value)}
-              className="money w-full rounded-xl border border-ink-100 bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 px-3.5 py-2.5 text-sm focus:border-ledger-500 transition-colors"
+              className="field money"
               placeholder="0,00"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-ink-300 mb-1">
+            <label className="field-label">
               {isNew && form.modo === 'recorrente' ? 'Dia do mês' : 'Data'}
             </label>
             {isNew && form.modo === 'recorrente' ? (
@@ -306,7 +300,7 @@ export default function LancamentoModal({
                 max="31"
                 value={form.diaVencimento}
                 onChange={(e) => update('diaVencimento', e.target.value)}
-                className="w-full rounded-xl border border-ink-100 bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 px-3.5 py-2.5 text-sm focus:border-ledger-500 transition-colors"
+                className="field"
                 placeholder="Ex: 10"
               />
             ) : (
@@ -317,26 +311,24 @@ export default function LancamentoModal({
                 value={form.dataVencimento}
                 onChange={(e) => isSaneISODate(e.target.value) && update('dataVencimento', e.target.value)}
                 placeholder="Hoje"
-                className="[color-scheme:light] dark:[color-scheme:dark] w-full bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 rounded-xl border border-ink-100 dark:border-ink-700 px-3.5 py-2.5 text-sm focus:border-ledger-500 transition-colors"
+                className="field [color-scheme:light] dark:[color-scheme:dark]"
               />
             )}
           </div>
         </div>
 
-        <label className="block text-xs font-medium text-ink-300 mb-1">Descrição (opcional)</label>
+        <label className="field-label">Descrição (opcional)</label>
         <input
           value={form.descricao}
           onChange={(e) => update('descricao', e.target.value)}
-          className="w-full rounded-xl border border-ink-100 bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 px-3.5 py-2.5 text-sm mb-3 focus:border-ledger-500 transition-colors"
+          className="field"
           placeholder="Ex: Aluguel"
         />
 
         {!isNew && (
-          <div className="mb-3 rounded-xl border border-ink-100 bg-ink-50/60 p-3 dark:border-ink-700 dark:bg-ink-900">
-            <div className="mb-3">
-              <p className="text-sm font-semibold text-ink-900 dark:text-ink-50">Corrigir o valor</p>
-              <p className="mt-0.5 text-xs text-ink-300">Informe quanto o valor aumentou ou diminuiu. Você verá o resultado antes de aplicar.</p>
-            </div>
+          <details className="mb-3 rounded-[10px] border border-ink-100 bg-paper-dim/60 p-3 dark:border-ink-700 dark:bg-ink-900">
+            <summary className="cursor-pointer list-none text-sm font-semibold text-ink-900 dark:text-ink-50">Corrigir o valor <span className="font-normal text-ink-500 dark:text-ink-100">(se aumentou ou diminuiu)</span></summary>
+            <p className="mb-3 mt-1 text-xs text-ink-500 dark:text-ink-100">Informe a diferença. Você verá o resultado antes de aplicar.</p>
             <label className="block text-xs font-medium text-ink-500 dark:text-ink-100 mb-1.5">Quanto deseja ajustar?</label>
             <div>
               <input
@@ -344,7 +336,7 @@ export default function LancamentoModal({
                 inputMode="decimal"
                 value={ajusteValor}
                 onChange={(e) => setAjusteValor(e.target.value)}
-                className="money w-full rounded-xl border border-ink-100 bg-white px-3.5 py-2.5 text-sm text-ink-900 focus:border-ledger-500 dark:border-ink-700 dark:bg-ink-700 dark:text-ink-50"
+                className="field money"
                 placeholder="Ex.: 22,39"
                 aria-label="Valor do ajuste"
               />
@@ -354,7 +346,7 @@ export default function LancamentoModal({
                 type="button"
                 onClick={() => aplicarAjuste('subtrair')}
                 disabled={!ajusteValido}
-                className="rounded-xl border border-signal-200 bg-white px-2 py-2.5 text-sm font-medium text-signal-500 hover:bg-signal-50 disabled:border-ink-100 disabled:text-ink-300 disabled:opacity-60 dark:bg-ink-700"
+                className="btn-quiet px-2 text-signal-500"
                 aria-label="Subtrair do valor"
               >
                 <span className="block">Diminuir</span>
@@ -364,25 +356,25 @@ export default function LancamentoModal({
                 type="button"
                 onClick={() => aplicarAjuste('somar')}
                 disabled={!ajusteValido}
-                className="rounded-xl bg-ledger-500 px-2 py-2.5 text-sm font-medium text-white hover:bg-ledger-600 disabled:bg-ink-100 disabled:text-ink-300 dark:disabled:bg-ink-700"
+                className="btn-primary px-2"
                 aria-label="Somar ao valor"
               >
                 <span className="block">Aumentar</span>
                 <span className="money mt-0.5 block text-xs">{ajusteValido ? `para ${formatCurrency(valorAumentado)}` : 'o valor atual'}</span>
               </button>
             </div>
-          </div>
+          </details>
         )}
 
         {isNew && form.modo === 'recorrente' && (
           <div className="mb-3">
-            <label className="block text-xs font-medium text-ink-300 mb-1">A partir de</label>
+            <label className="field-label">A partir de</label>
             <input
               required
               type="month"
               value={form.mesInicio}
               onChange={(e) => update('mesInicio', e.target.value)}
-              className="[color-scheme:light] dark:[color-scheme:dark] w-full bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 rounded-xl border border-ink-100 dark:border-ink-700 px-3.5 py-2.5 text-sm focus:border-ledger-500 transition-colors"
+              className="field [color-scheme:light] dark:[color-scheme:dark]"
             />
           </div>
         )}
@@ -401,8 +393,9 @@ export default function LancamentoModal({
                   key={opt.label}
                   type="button"
                   onClick={() => update('dataVencimento', alvo)}
-                  className={`rounded-pill px-3 py-1 text-xs font-medium transition-colors ${
-                    selecionado ? 'bg-ledger-500 text-white shadow-card' : 'bg-ink-50 dark:bg-ink-900 text-ink-500 hover:bg-ink-100'
+                  aria-pressed={selecionado}
+                  className={`min-h-11 rounded-[9px] border px-3 py-2 text-xs font-semibold transition-colors ${
+                    selecionado ? 'border-ink bg-ink text-paper dark:border-paper dark:bg-paper dark:text-ink-900' : 'border-ink-100 bg-white text-ink-500 hover:text-ink-900 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100'
                   }`}
                 >
                   {opt.label}
@@ -415,7 +408,7 @@ export default function LancamentoModal({
         {isNew && form.modo === 'parcelado' && (
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
-              <label className="block text-xs font-medium text-ink-300 mb-1">Número de parcelas</label>
+              <label className="field-label">Número de parcelas</label>
               <input
                 required
                 type="number"
@@ -424,7 +417,7 @@ export default function LancamentoModal({
                 max="60"
                 value={form.numParcelas}
                 onChange={(e) => update('numParcelas', e.target.value)}
-                className="w-full rounded-xl border border-ink-100 bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 px-3.5 py-2.5 text-sm focus:border-ledger-500 transition-colors"
+                className="field"
               />
             </div>
             <div className="flex items-end pb-2.5">
@@ -441,18 +434,18 @@ export default function LancamentoModal({
         )}
 
         {isNew && form.modo === 'simulacao' && (
-          <div className="mb-3 rounded-xl border border-clay-200 bg-clay-50/50 p-3 dark:border-clay-600/40 dark:bg-ink-900">
-            <p className="flex items-center gap-2 text-sm font-medium text-clay-600 dark:text-clay-400">
+          <div className="mb-3 rounded-[10px] border border-ink-100 bg-paper-dim/60 p-3 dark:border-ink-700 dark:bg-ink-900">
+            <p className="flex items-center gap-2 text-sm font-medium text-ink-900 dark:text-ink-50">
               <ShoppingCart size={16} /> Simulação da compra
             </p>
             <div className="mt-3 grid grid-cols-2 gap-3">
               <label className="text-xs text-ink-300">
                 Entrada
-              <input type="number" inputMode="decimal" min="0" max={Number(form.valor) || undefined} step="0.01" value={form.entrada} onChange={(e) => update('entrada', e.target.value)} className="money mt-1 w-full rounded-xl border border-ink-100 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-700" />
+              <input type="number" inputMode="decimal" min="0" max={Number(form.valor) || undefined} step="0.01" value={form.entrada} onChange={(e) => update('entrada', e.target.value)} className="field money mt-1" />
               </label>
               <label className="text-xs text-ink-300">
                 Parcelas
-              <input type="number" inputMode="numeric" min="1" max="60" value={form.numParcelas} onChange={(e) => update('numParcelas', e.target.value)} className="mt-1 w-full rounded-xl border border-ink-100 bg-white px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-700" />
+              <input type="number" inputMode="numeric" min="1" max="60" value={form.numParcelas} onChange={(e) => update('numParcelas', e.target.value)} className="field mt-1" />
               </label>
             </div>
             {Number(form.valor) > 0 && (() => {
@@ -466,7 +459,7 @@ export default function LancamentoModal({
                       key={quantidade}
                       type="button"
                       onClick={() => update('numParcelas', String(quantidade))}
-                      className={`rounded-xl border px-2 py-2 text-center ${quantidade === parcelas ? 'border-ledger-500 bg-white dark:bg-ink-700' : 'border-ink-100 dark:border-ink-700'}`}
+                      className={`rounded-xl border px-2 py-2 text-center ${quantidade === parcelas ? 'border-ink bg-white dark:border-paper dark:bg-ink-700' : 'border-ink-100 dark:border-ink-700'}`}
                     >
                       <span className="block text-xs font-medium">{quantidade}x</span>
                       <span className="money mt-0.5 block text-[11px] text-ink-300">{formatCurrency(financiado / quantidade)}</span>
@@ -479,7 +472,7 @@ export default function LancamentoModal({
           </div>
         )}
 
-        <label className="block text-xs font-medium text-ink-300 mb-1">Categoria</label>
+        <label className="field-label">Categoria</label>
         <div className="mb-3">
           <CategoriaPicker
             categorias={categoriasDoTipo}
@@ -489,20 +482,20 @@ export default function LancamentoModal({
           />
         </div>
 
-        <label className="block text-xs font-medium text-ink-300 mb-1">Observações</label>
+        <label className="field-label">Observações (opcional)</label>
         <textarea
           value={form.observacoes}
           onChange={(e) => update('observacoes', e.target.value)}
           rows={2}
-          className="w-full rounded-xl border border-ink-100 bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 px-3.5 py-2.5 text-sm mb-4 focus:border-ledger-500 transition-colors"
+          className="field"
         />
 
         {!isNew && (
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => onDuplicate(initialData)} className="rounded-xl py-2 text-xs font-medium text-ledger-600 hover:bg-ledger-50">
+            <button type="button" onClick={() => onDuplicate(initialData)} className="btn-quiet text-xs">
               Duplicar lançamento
             </button>
-            <button type="button" onClick={handleDeleteClick} className="rounded-xl py-2 text-xs font-medium text-signal-500 hover:bg-signal-50 transition-colors">
+            <button type="button" onClick={handleDeleteClick} className="btn-quiet text-xs text-signal-500">
               Excluir lançamento
             </button>
           </div>

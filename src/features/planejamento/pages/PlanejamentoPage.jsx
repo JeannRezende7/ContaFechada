@@ -11,17 +11,10 @@ import { BudgetsSection, ForecastSection, ClosingSection } from '../components/P
 import { calcularFechamento } from '../utils/fechamento.js';
 import FeedbackMessage from '../../../components/ui/FeedbackMessage.jsx';
 
-const TABS = [
-  { id: 'resumo', label: 'Resumo' },
-  { id: 'limites', label: 'Limites' },
-  { id: 'fechamento', label: 'Fechar mês' },
-];
-
 export default function PlanejamentoPage() {
   const { user } = useAuth();
   const uid = user?.uid;
   const [monthKey, setMonthKey] = useState(getCurrentMonthKey());
-  const [tab, setTab] = useState('resumo');
   const [lancamentos, setLancamentos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [planejamento, setPlanejamento] = useState({ saldoInicial: 0, orcamentos: {} });
@@ -85,7 +78,7 @@ export default function PlanejamentoPage() {
       const value = Number(saldoInput) || 0;
       await repositories.planejamento.setSaldoInicial(uid, monthKey, value);
       setPlanejamento((current) => ({ ...current, saldoInicial: value }));
-      setFeedback({ message: 'Saldo inicial atualizado.', error: false });
+      setFeedback({ message: 'Pronto: começo do mês atualizado.', error: false });
     } catch (error) {
       setFeedback({ message: `Não foi possível salvar: ${error.message}`, error: true });
     } finally {
@@ -105,9 +98,9 @@ export default function PlanejamentoPage() {
         planejamento.orcamentos
       );
       setPlanejamento((current) => ({ ...current, orcamentos }));
-      setFeedback({ message: 'Planejamento da categoria salvo.', error: false });
+      setFeedback({ message: 'Limite salvo.', error: false });
     } catch (error) {
-      setFeedback({ message: `Não foi possível salvar o planejamento: ${error.message}`, error: true });
+      setFeedback({ message: 'Não foi possível salvar o limite. Tente de novo.', error: true });
     } finally {
       setSaving(null);
     }
@@ -136,54 +129,29 @@ export default function PlanejamentoPage() {
   return (
     <>
       <Topbar title="Planejar o mês" icon={CalendarRange} />
-      <div className="p-4 md:p-8 max-w-4xl mx-auto">
+      <div className="mx-auto max-w-4xl p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8">
         <MonthNav monthKey={monthKey} onChange={setMonthKey} />
         <FeedbackMessage message={feedback?.message} error={feedback?.error} className="mb-4" />
-        <div className="mb-5 grid grid-cols-3 gap-1 rounded-pill bg-ink-50 p-1 dark:bg-ink-900" role="tablist" aria-label="Planejamento do mês">
-          {TABS.map((item) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              key={item.id}
-              onClick={() => setTab(item.id)}
-              className={`rounded-pill px-2 py-2.5 text-sm font-semibold transition-colors ${
-                tab === item.id
-                  ? 'bg-ledger-500 text-white shadow-card'
-                  : 'text-ink-500 hover:text-ledger-700 dark:text-ink-100'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        {tab === 'resumo' && (
-          <ForecastSection
-            forecast={forecast}
-            saldoInput={saldoInput}
-            onSaldoInputChange={setSaldoInput}
-            onSaveSaldo={handleSaveSaldo}
-            saving={saving === 'saldo'}
-          />
-        )}
-        {tab === 'limites' && (
-          <BudgetsSection items={budgets} onSave={handleSaveBudget} savingCategory={saving} />
-        )}
-        {tab === 'fechamento' && (
-          <ClosingSection
-            summary={closingSummary}
-            saved={fechamento}
-            saldoReal={saldoReal}
-            onSaldoRealChange={setSaldoReal}
-            notes={closingNotes}
-            onNotesChange={setClosingNotes}
-            carryPending={carryPending}
-            onCarryPendingChange={setCarryPending}
-            onCloseMonth={handleCloseMonth}
-            saving={saving === 'fechamento'}
-          />
-        )}
+        <ForecastSection
+          forecast={forecast}
+          saldoInput={saldoInput}
+          onSaldoInputChange={setSaldoInput}
+          onSaveSaldo={handleSaveSaldo}
+          saving={saving === 'saldo'}
+        />
+        <BudgetsSection items={budgets} onSave={handleSaveBudget} savingCategory={saving} />
+        <ClosingSection
+          summary={closingSummary}
+          saved={fechamento}
+          saldoReal={saldoReal}
+          onSaldoRealChange={setSaldoReal}
+          notes={closingNotes}
+          onNotesChange={setClosingNotes}
+          carryPending={carryPending}
+          onCarryPendingChange={setCarryPending}
+          onCloseMonth={handleCloseMonth}
+          saving={saving === 'fechamento'}
+        />
       </div>
     </>
   );

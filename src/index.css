@@ -19,13 +19,13 @@
     overflow-x: hidden;
   }
   html:not(.dark) .text-ink-300 {
-    color: #5B7189;
+    color: #66788C;
   }
   html:not(.dark) .bg-white {
-    border-color: rgb(216 225 236 / 0.9);
+    border-color: rgb(222 212 191 / 0.95);
   }
   html:not(.dark) [class~="bg-white"] {
-    border-color: rgb(216 225 236 / 0.9);
+    border-color: rgb(222 212 191 / 0.95);
   }
   html.dark [class~="dark:bg-ink-700"] {
     border-color: rgb(78 99 124 / 0.5);
@@ -43,7 +43,7 @@
   }
   /* Visible keyboard focus everywhere, never removed */
   :focus-visible {
-    outline: 2px solid theme('colors.ledger.500');
+    outline: 2px solid theme('colors.ledger.600');
     outline-offset: 2px;
   }
   ::selection {
@@ -106,6 +106,39 @@
     -webkit-text-security: disc;
   }
 
+
+  /* Controles padronizados do app simples: mesma tinta, raio e peso em
+     todas as telas. Verde profundo é a ação principal; tinta é seleção;
+     vermelho tijolo fica só para atraso/exclusão. */
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-ledger-600 px-4 py-2.5 text-sm font-semibold text-white shadow-card transition-colors hover:bg-ledger-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ink {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] bg-ink px-4 py-2.5 text-sm font-semibold text-paper shadow-card transition-colors hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-paper dark:text-ink-900;
+  }
+  .btn-quiet {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border border-ink-100 bg-white px-4 py-2.5 text-sm font-semibold text-ink-500 transition-colors hover:border-ink-200 hover:text-ink-900 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100;
+  }
+  .segmented {
+    @apply flex gap-1 rounded-[12px] border border-ink-100 bg-paper-dim p-1 dark:border-ink-700 dark:bg-ink-900;
+  }
+  .segmented > button {
+    @apply min-h-11 flex-1 rounded-[9px] px-2 py-2 text-sm font-semibold text-ink-500 transition-colors dark:text-ink-100;
+  }
+  .segmented > button[aria-pressed='true'],
+  .segmented > button[aria-selected='true'] {
+    @apply bg-white text-ink-900 shadow-card dark:bg-ink-700 dark:text-paper;
+  }
+  .field {
+    @apply w-full rounded-[10px] border border-ink-100 bg-white px-3.5 py-2.5 text-sm text-ink-900 transition-colors placeholder:text-ink-300 focus:border-ledger-600 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-50;
+  }
+  .field-label {
+    @apply mb-1.5 block text-xs font-semibold text-ink-500 dark:text-ink-100;
+  }
+  .summary-line {
+    @apply flex items-baseline justify-between gap-3 py-2;
+  }
+
   /* ---- Tema livro-caixa -------------------------------------------------
      Papel pautado, capítulos, carimbos e marcadores. Tudo é detalhe de
      superfície: nenhuma classe daqui muda layout, alvo de toque ou leitura. */
@@ -134,9 +167,9 @@
      como a margem do caderno. A cor de fundo continua vindo das classes
      utilitárias (bg-white / dark:bg-ink-700) de cada componente. */
   .ledger-card {
-    border: 1px solid rgb(216 225 236 / 0.9);
+    border: 1px solid rgb(222 212 191 / 0.95);
     box-shadow:
-      inset 3px 0 0 rgb(246 47 53 / 0.16),
+      inset 3px 0 0 rgb(169 52 40 / 0.18),
       0 1px 2px rgb(12 29 49 / 0.08),
       0 12px 28px -18px rgb(12 29 49 / 0.35);
   }
@@ -150,7 +183,7 @@
 
   /* Linha de lançamento: pauta na base, como linha escrita do livro. */
   .ledger-row {
-    border: 1px solid rgb(216 225 236 / 0.9);
+    border: 1px solid rgb(222 212 191 / 0.95);
     background-image: linear-gradient(to bottom, transparent calc(100% - 1px), rgb(29 53 80 / 0.08) calc(100% - 1px));
     box-shadow: 0 1px 2px rgb(12 29 49 / 0.06);
   }
@@ -207,9 +240,9 @@
     .stamp-compact { font-size: 0.6875rem; }
   }
   .ledger-sheet {
-    border: 1px solid rgb(216 225 236 / 0.9);
+    border: 1px solid rgb(222 212 191 / 0.95);
     box-shadow:
-      inset 3px 0 0 rgb(246 47 53 / 0.16),
+      inset 3px 0 0 rgb(169 52 40 / 0.18),
       0 18px 42px -10px rgb(2 15 12 / 0.48);
   }
   .dark .ledger-sheet { border-color: rgb(78 99 124 / 0.45); }
