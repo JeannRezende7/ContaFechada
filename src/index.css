@@ -30,8 +30,14 @@
   html.dark [class~="dark:bg-ink-700"] {
     border-color: rgb(78 99 124 / 0.5);
   }
+  /* Reserva espaço para o menu inferior do celular não cobrir o conteúdo. */
   [data-app-content] {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 768px) {
+    [data-app-content] {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
   }
   h1, h2, h3, h4 {
     font-family: 'Space Grotesk', sans-serif;
@@ -268,9 +274,12 @@
     border-bottom-color: rgb(251 247 236 / 0.22);
   }
 
-  /* Aba de divisória do menu lateral: volume de marcador de fichário. */
-  .divider-tab {
-    box-shadow: inset -2px 0 0 rgb(12 29 49 / 0.22), 2px 2px 5px rgb(0 0 0 / 0.22);
+  /* Menu inferior do celular: borda de capa do livro-caixa. */
+  .ledger-bottom-nav {
+    border-top: 4px double rgb(78 99 124 / 0.4);
+  }
+  .dark .ledger-bottom-nav {
+    border-top-color: rgb(251 247 236 / 0.22);
   }
 
   /* Lombada do livro (sidebar desktop): capa escura com filete dourado. */

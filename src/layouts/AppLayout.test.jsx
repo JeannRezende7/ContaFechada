@@ -5,7 +5,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import AppLayout from './AppLayout.jsx';
 
 // Página que nunca termina de carregar: reproduz o clique num menu cuja
-// tela ainda está baixando. A barra lateral precisa continuar na tela.
+// tela ainda está baixando. A navegação precisa continuar na tela.
 function PaginaCarregando() {
   throw new Promise(() => {});
 }
@@ -17,7 +17,7 @@ async function renderHtml(element) {
       write(chunk, _encoding, callback) {
         html += chunk.toString();
         callback();
-        if (html.includes('Abrindo o capítulo')) resolve(html);
+        if (html.includes('Abrindo o capítulo') && html.includes('data-bottom-navigation')) resolve(html);
       },
     });
     const { pipe, abort } = renderToPipeableStream(element, {
@@ -29,7 +29,7 @@ async function renderHtml(element) {
 }
 
 describe('navegação sem tela branca', () => {
-  it('mantém a barra lateral visível enquanto a página carrega', async () => {
+  it('mantém a navegação anterior visível enquanto a página carrega', async () => {
     const html = await renderHtml(
       <MemoryRouter initialEntries={['/lancamentos']}>
         <Routes>
@@ -40,9 +40,11 @@ describe('navegação sem tela branca', () => {
       </MemoryRouter>
     );
     expect(html).toContain('data-sidebar');
+    expect(html).toContain('data-bottom-navigation');
     expect(html).toContain('Contas');
     expect(html).toContain('Planejar');
+    expect(html).toContain('Categorias');
     expect(html).toContain('Abrindo o capítulo');
-    expect(html).toContain('Recolher menu lateral');
+    expect(html).not.toContain('Recolher menu lateral');
   });
 });
