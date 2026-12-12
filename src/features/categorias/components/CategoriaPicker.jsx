@@ -68,7 +68,7 @@ export default function CategoriaPicker({ categorias, value, onChange, compact =
                 >
                   <Icon size={19} strokeWidth={2}  />
                 </span>
-                <span className="line-clamp-2 text-center text-[11px] leading-tight text-ink-500">{c.nome}</span>
+                <span className="line-clamp-2 max-w-full break-words text-center text-[0.6875rem] leading-tight text-ink-500 dark:text-ink-100">{c.nome}</span>
               </button>
             );
           })}
@@ -76,7 +76,7 @@ export default function CategoriaPicker({ categorias, value, onChange, compact =
             <span className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-dashed border-ink-200 bg-paper-dim text-ink-500 transition-colors hover:text-ink-900 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100">
               <Plus size={22} strokeWidth={2} />
             </span>
-            <span className="text-center text-[11px] leading-tight text-ink-500">Mais</span>
+            <span className="text-center text-[0.6875rem] leading-tight text-ink-500 dark:text-ink-100">Mais</span>
           </button>
         </div>
       ) : compact ? (
@@ -157,7 +157,7 @@ export default function CategoriaPicker({ categorias, value, onChange, compact =
               <span className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-dashed border-ink-200 bg-paper-dim text-ink-500 transition-colors hover:text-ink-900 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-100">
                 <Plus size={22} strokeWidth={2} />
               </span>
-              <span className="text-center text-[11px] leading-tight text-ink-500">Mais</span>
+              <span className="text-center text-[0.6875rem] leading-tight text-ink-500 dark:text-ink-100">Mais</span>
             </button>
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function CategoriaPicker({ categorias, value, onChange, compact =
               const selected = value === c.id;
               return <button type="button" key={c.id} onClick={() => pick(c.id)} className="flex flex-col items-center gap-1">
                 <span className={`category-tab flex h-12 w-12 items-center justify-center ${getColor(c.corKey).marker} ${selected ? 'ring-2 ring-ink ring-offset-2 ring-offset-paper dark:ring-paper dark:ring-offset-ink-700' : ''}`}><Icon size={19} strokeWidth={2}  /></span>
-                <span className="line-clamp-2 text-center text-[11px] leading-tight text-ink-500">{c.nome}</span>
+                <span className="line-clamp-2 max-w-full break-words text-center text-[0.6875rem] leading-tight text-ink-500 dark:text-ink-100">{c.nome}</span>
               </button>;
             })}
           </div>

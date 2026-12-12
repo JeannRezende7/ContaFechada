@@ -7,7 +7,7 @@ import MonthNav from '../../../components/ui/MonthNav.jsx';
 import { getCurrentMonthKey } from '../../../utils/monthKey.js';
 import { repositories } from '../../../repositories/index.js';
 import { calcularOrcamentos, calcularPrevisao } from '../utils/planejamento.js';
-import { BudgetsSection, ForecastSection, ClosingSection } from '../components/PlanejamentoSections.jsx';
+import { PlanSummary, PlanSection, ClosingSection } from '../components/PlanejamentoSections.jsx';
 import { calcularFechamento } from '../utils/fechamento.js';
 import FeedbackMessage from '../../../components/ui/FeedbackMessage.jsx';
 
@@ -98,9 +98,9 @@ export default function PlanejamentoPage() {
         planejamento.orcamentos
       );
       setPlanejamento((current) => ({ ...current, orcamentos }));
-      setFeedback({ message: 'Limite salvo.', error: false });
+      setFeedback({ message: 'Plano salvo.', error: false });
     } catch (error) {
-      setFeedback({ message: 'Não foi possível salvar o limite. Tente de novo.', error: true });
+      setFeedback({ message: 'Não foi possível salvar o plano. Tente de novo.', error: true });
     } finally {
       setSaving(null);
     }
@@ -120,7 +120,7 @@ export default function PlanejamentoPage() {
   if (loading) {
     return (
       <>
-        <Topbar title="Planejar o mês" icon={CalendarRange} />
+        <Topbar title="Planejar" icon={CalendarRange} />
         <LoadingScreen />
       </>
     );
@@ -128,18 +128,25 @@ export default function PlanejamentoPage() {
 
   return (
     <>
-      <Topbar title="Planejar o mês" icon={CalendarRange} />
-      <div className="mx-auto max-w-4xl p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8">
+      <Topbar title="Planejar" icon={CalendarRange} />
+      <div className="mx-auto max-w-4xl p-4 pb-10 md:p-8">
         <MonthNav monthKey={monthKey} onChange={setMonthKey} />
         <FeedbackMessage message={feedback?.message} error={feedback?.error} className="mb-4" />
-        <ForecastSection
-          forecast={forecast}
+        <PlanSummary
+          entra={forecast.saldoInicial + forecast.receitasPrevistas}
+          planejado={budgets.reduce((total, item) => total + item.limite, 0)}
+          livre={forecast.saldoInicial + forecast.receitasPrevistas - budgets.reduce((total, item) => total + item.limite, 0)}
           saldoInput={saldoInput}
           onSaldoInputChange={setSaldoInput}
           onSaveSaldo={handleSaveSaldo}
           saving={saving === 'saldo'}
         />
-        <BudgetsSection items={budgets} onSave={handleSaveBudget} savingCategory={saving} />
+        <PlanSection items={budgets} onSave={handleSaveBudget} savingCategory={saving} />
+        <details className="mt-8 rounded-card border border-ink-100 bg-white px-4 py-3 dark:border-ink-700 dark:bg-ink-700">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-ink-500 underline decoration-ink-200 underline-offset-4 hover:text-ink-900 dark:text-ink-100">
+            {fechamento ? 'Ver o fechamento deste mês' : 'Fechar o mês (quando ele acabar)'}
+          </summary>
+          <div className="mt-4">
         <ClosingSection
           summary={closingSummary}
           saved={fechamento}
@@ -152,6 +159,8 @@ export default function PlanejamentoPage() {
           onCloseMonth={handleCloseMonth}
           saving={saving === 'fechamento'}
         />
+          </div>
+        </details>
       </div>
     </>
   );

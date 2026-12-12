@@ -338,7 +338,7 @@ export default function LancamentosPage() {
   return (
     <>
       <Topbar title="Contas do mês" icon={Receipt} />
-      <div className="mx-auto max-w-4xl p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8">
+      <div className="mx-auto max-w-4xl p-4 pb-10 md:p-8">
         <PeriodNav
           periodType={periodType}
           anchor={anchor}

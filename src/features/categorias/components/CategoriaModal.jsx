@@ -54,18 +54,18 @@ export default function CategoriaModal({ open, tipo, initialData = null, onClose
           actionType="submit"
         />
 
-        <label className="block text-xs font-medium text-ink-300 mb-1">Nome</label>
+        <label className="field-label">Nome</label>
         <input
           ref={firstFieldRef}
           required
           value={form.nome}
           onChange={(e) => update('nome', e.target.value)}
           placeholder="Ex: Papelaria"
-          className="w-full rounded-xl border border-ink-100 bg-white dark:bg-ink-900 text-ink-900 dark:text-ink-50 px-3.5 py-2.5 text-sm mb-4 focus:border-ledger-500 transition-colors"
+          className="field mb-4 w-full"
         />
 
-        <p className="text-xs font-medium text-ink-300 mb-1">Cor</p>
-        <div className="grid grid-cols-8 sm:grid-cols-10 gap-3 p-1 mb-4">
+        <p className="field-label">Cor</p>
+        <div className="grid grid-cols-5 gap-3 p-1 mb-4 sm:grid-cols-10">
           {Object.keys(COLOR_MAP).map((key) => (
             <button
               key={key}
@@ -79,8 +79,8 @@ export default function CategoriaModal({ open, tipo, initialData = null, onClose
           ))}
         </div>
 
-        <p className="text-xs font-medium text-ink-300 mb-1">Ícone</p>
-        <div className="grid grid-cols-4 sm:grid-cols-5 gap-3 p-1 mb-5">
+        <p className="field-label">Ícone</p>
+        <div className="grid grid-cols-4 gap-3 p-1 mb-5 sm:grid-cols-5">
           {Object.entries(ICON_MAP).map(([key, Icon]) => (
             <button
               key={key}

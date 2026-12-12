@@ -1,26 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, LockKeyhole } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, LockKeyhole, Plus, Trash2 } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency.js';
-import { formatDateBR } from '../../../utils/formatDate.js';
 import { getColor } from '../../categorias/colorMap.js';
 import { getIcon } from '../../categorias/iconMap.js';
 
 /**
- * Planejar em linguagem comum, numa página só:
- * 1) como o mês está, 2) limites por categoria, 3) fechar o capítulo.
- * Detalhes (saldo de partida, dia a dia, observações) ficam recolhidos.
+ * Planejar simples: categoria + quanto quer gastar nela, pronto.
+ * No topo, três números um por linha: entra, planejado e livre.
+ * Fechar o mês fica recolhido no fim, sem confundir.
  */
-
-function SectionTitle({ step, title, hint }) {
-  return (
-    <div className="mb-3 mt-8 first:mt-0">
-      <p className="chapter-label text-ledger-600 dark:text-ledger-400">Passo {step}</p>
-      <h2 className="mt-0.5 font-chapter text-xl font-semibold text-ink-900 dark:text-ink-50">{title}</h2>
-      {hint && <p className="mt-0.5 text-sm text-ink-500 dark:text-ink-100">{hint}</p>}
-    </div>
-  );
-}
 
 function MoneyLine({ label, value, tone = 'ink', strong = false, last = false }) {
   const toneClass = {
@@ -29,240 +18,240 @@ function MoneyLine({ label, value, tone = 'ink', strong = false, last = false })
     red: 'text-signal-500 dark:text-signal-400',
   }[tone];
   return (
-    <div className={`summary-line ${last ? '' : 'border-b border-dashed border-ink-100 dark:border-ink-900'}`}>
+    <div className={`flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2.5 ${last ? '' : 'border-b border-dashed border-ink-100 dark:border-ink-900'}`}>
       <span className={strong ? 'font-chapter text-base font-semibold text-ink-900 dark:text-ink-50' : 'text-sm text-ink-500 dark:text-ink-100'}>
         {label}
       </span>
-      <span className={`money ${strong ? 'balance-double-underline px-1 text-lg font-bold' : 'text-base font-semibold'} ${toneClass}`}>
+      <span className={`money whitespace-nowrap ${strong ? 'balance-double-underline px-1 text-lg font-bold' : 'text-base font-semibold'} ${toneClass}`}>
         {formatCurrency(value)}
       </span>
     </div>
   );
 }
 
-export function ForecastSection({ forecast, saldoInput, onSaldoInputChange, onSaveSaldo, saving }) {
-  const falta = forecast.saldoFinalPrevisto < 0;
+export function PlanSummary({ entra, planejado, livre, saldoInput, onSaldoInputChange, onSaveSaldo, saving }) {
   return (
-    <section aria-label="Como está o mês">
-      <SectionTitle step={1} title="Como está o mês" hint="Contando tudo que já foi anotado neste capítulo." />
+    <section aria-label="Resumo do plano">
       <div className="ledger-card rounded-card bg-white px-4 py-2 shadow-card dark:bg-ink-700 sm:px-5">
-        <MoneyLine label="Você começou o mês com" value={forecast.saldoInicial} />
-        <MoneyLine label="Entrou e ainda vai entrar" value={forecast.receitasPrevistas} tone="green" />
-        <MoneyLine label="Saiu e ainda vai sair" value={forecast.despesasPrevistas} />
-        <MoneyLine
-          label={falta ? 'Vai faltar no fim do mês' : 'Vai sobrar no fim do mês'}
-          value={forecast.saldoFinalPrevisto}
-          tone={falta ? 'red' : 'green'}
-          strong
-          last
-        />
+        <MoneyLine label="Entra no mês" value={entra} tone="green" />
+        <MoneyLine label="Planejado" value={planejado} />
+        <MoneyLine label={livre < 0 ? 'Passou do que entra' : 'Livre'} value={livre} tone={livre < 0 ? 'red' : 'green'} strong last />
       </div>
-
-      {forecast.dataSaldoNegativo ? (
-        <div className="mt-3 flex items-start gap-3 rounded-card border border-signal-200 bg-signal-50 p-4 text-signal-600 dark:border-ink-700 dark:bg-ink-700 dark:text-signal-400">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-          <p className="text-sm">
-            <strong>Atenção:</strong> do jeito que está, o dinheiro acaba em{' '}
-            <strong>{formatDateBR(forecast.dataSaldoNegativo)}</strong>. Vale rever uma conta ou adiar um gasto.
-          </p>
-        </div>
-      ) : (
-        <div className="mt-3 flex items-start gap-3 rounded-card border border-ledger-200 bg-ledger-50 p-4 text-ledger-700 dark:border-ink-700 dark:bg-ink-700 dark:text-ledger-400">
-          <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
-          <p className="text-sm">O dinheiro dura o mês inteiro, se nada novo entrar na lista.</p>
-        </div>
+      {livre < 0 && (
+        <p className="mt-2 flex items-start gap-2 text-sm font-medium text-signal-500 dark:text-signal-400">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+          <span>Você planejou {formatCurrency(Math.abs(livre))} a mais do que entra. Diminua algum valor abaixo.</span>
+        </p>
       )}
-
-      <details className="mt-3 rounded-card border border-ink-100 bg-white px-4 py-3 dark:border-ink-700 dark:bg-ink-700">
+      <details className="mt-2">
         <summary className="cursor-pointer list-none text-sm font-semibold text-ink-500 underline decoration-ink-200 underline-offset-4 hover:text-ink-900 dark:text-ink-100">
-          Ver detalhes e ajustar o começo do mês
+          Ajustar o que você já tinha no começo do mês
         </summary>
-        <div className="mt-4">
-          <label className="field-label" htmlFor="saldo-inicial">Quanto você tinha no primeiro dia do mês?</label>
-          <div className="flex gap-2">
-            <input
-              id="saldo-inicial"
-              type="number"
-              step="0.01"
-              value={saldoInput}
-              onChange={(event) => onSaldoInputChange(event.target.value)}
-              className="field money min-w-0 flex-1"
-            />
-            <button type="button" onClick={onSaveSaldo} disabled={saving} className="btn-primary shrink-0">
-              {saving ? 'Salvando…' : 'Salvar'}
-            </button>
-          </div>
-          <p className="mt-2 text-xs text-ink-500 dark:text-ink-100">
-            É o dinheiro que já estava na conta quando o mês começou. Ele entra na conta da sobra.
-          </p>
-
-          {forecast.timeline.length > 0 && (
-            <div className="mt-5">
-              <h3 className="text-sm font-semibold text-ink-900 dark:text-ink-50">Dia a dia</h3>
-              <div className="mt-1 divide-y divide-dashed divide-ink-100 dark:divide-ink-900">
-                {forecast.timeline.map((event) => (
-                  <div key={event.date} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-                    <span className="text-ink-500 dark:text-ink-100">
-                      {formatDateBR(event.date)}
-                      <span className={`money ml-2 font-medium ${event.movement >= 0 ? 'text-ledger-600 dark:text-ledger-400' : 'text-signal-500 dark:text-signal-400'}`}>
-                        {event.movement >= 0 ? '+' : '−'} {formatCurrency(Math.abs(event.movement))}
-                      </span>
-                    </span>
-                    <span className={`money font-semibold ${event.balance < 0 ? 'text-signal-500 dark:text-signal-400' : 'text-ink-900 dark:text-ink-50'}`}>
-                      {formatCurrency(event.balance)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-1 text-xs text-ink-500 dark:text-ink-100">A coluna da direita é quanto sobra depois de cada dia.</p>
-            </div>
-          )}
+        <div className="ledger-card mt-2 rounded-card bg-white p-4 shadow-card dark:bg-ink-700">
+          <label className="field-label" htmlFor="saldo-inicial">Quanto você tinha no primeiro dia do mês? (R$)</label>
+          <input
+            id="saldo-inicial"
+            type="number"
+            step="0.01"
+            inputMode="decimal"
+            value={saldoInput}
+            onChange={(event) => onSaldoInputChange(event.target.value)}
+            className="field money w-full"
+          />
+          <button type="button" onClick={onSaveSaldo} disabled={saving} className="btn-primary mt-3 w-full sm:w-auto">
+            {saving ? 'Salvando…' : 'Salvar'}
+          </button>
+          <p className="mt-2 text-xs text-ink-500 dark:text-ink-100">Esse valor entra na conta do “Entra no mês”.</p>
         </div>
       </details>
     </section>
   );
 }
 
-export function BudgetsSection({ items, onSave, savingCategory }) {
+export function PlanSection({ items, onSave, savingCategory }) {
+  const planejadas = items.filter((item) => item.limite > 0);
+  const foraDoPlano = items.filter((item) => item.limite <= 0);
+  const [novaCategoria, setNovaCategoria] = useState('');
+  const [novoValor, setNovoValor] = useState('');
+
+  useEffect(() => {
+    if (novaCategoria && !foraDoPlano.some((item) => item.categoria.id === novaCategoria)) {
+      setNovaCategoria('');
+      setNovoValor('');
+    }
+  }, [foraDoPlano, novaCategoria]);
+
   if (items.length === 0) {
     return (
-      <section aria-label="Limites por categoria">
-        <SectionTitle step={2} title="Limites por categoria" />
+      <section aria-label="Plano por categoria" className="mt-6">
         <div className="ledger-card rounded-card bg-white p-6 text-center shadow-card dark:bg-ink-700">
           <p className="text-sm font-semibold text-ink-900 dark:text-ink-50">Nenhuma categoria de despesa ainda</p>
-          <p className="mt-1 text-sm text-ink-500 dark:text-ink-100">Crie uma categoria para poder colocar um limite nela.</p>
+          <p className="mt-1 text-sm text-ink-500 dark:text-ink-100">Crie uma categoria para poder planejar quanto gastar nela.</p>
           <Link to="/categorias" className="btn-primary mt-4">Criar categoria</Link>
         </div>
       </section>
     );
   }
 
-  const comLimiteOuGasto = items.filter((item) => item.limite > 0 || item.gasto > 0);
-  const restantes = items.filter((item) => item.limite <= 0 && item.gasto <= 0);
+  const podeAdicionar = novaCategoria && Number(novoValor) > 0 && !savingCategory;
 
   return (
-    <section aria-label="Limites por categoria">
-      <SectionTitle
-        step={2}
-        title="Limites por categoria"
-        hint="Quanto você quer gastar no máximo em cada parte da vida, neste mês."
-      />
-      <div className="flex flex-col gap-3">
-        {comLimiteOuGasto.map((item) => (
-          <BudgetRow
+    <section aria-label="Plano por categoria" className="mt-6">
+      <h2 className="font-chapter text-xl font-semibold text-ink-900 dark:text-ink-50">Quanto quer gastar em cada categoria?</h2>
+      <p className="mt-0.5 text-sm text-ink-500 dark:text-ink-100">Escolha a categoria, coloque o valor, pronto.</p>
+
+      {foraDoPlano.length > 0 && (
+        <div className="ledger-card mt-3 rounded-card bg-white p-4 shadow-card dark:bg-ink-700">
+          <p className="field-label">Adicionar categoria ao plano</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Categorias fora do plano">
+            {foraDoPlano.map((item) => {
+              const Icon = getIcon(item.categoria.icone);
+              const color = getColor(item.categoria.corKey);
+              const selecionada = novaCategoria === item.categoria.id;
+              return (
+                <button
+                  key={item.categoria.id}
+                  type="button"
+                  aria-pressed={selecionada}
+                  onClick={() => setNovaCategoria(selecionada ? '' : item.categoria.id)}
+                  className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-pill border px-3 py-2 text-sm font-semibold transition-colors ${
+                    selecionada
+                      ? 'border-ink bg-ink text-paper dark:border-paper dark:bg-paper dark:text-ink-900'
+                      : 'border-ink-100 bg-white text-ink-900 hover:border-ink-200 dark:border-ink-700 dark:bg-ink-900 dark:text-ink-50'
+                  }`}
+                >
+                  <span className={`category-tab flex h-6 w-6 shrink-0 items-center justify-center ${color.marker}`}>
+                    <Icon size={13} strokeWidth={2} />
+                  </span>
+                  <span className="truncate">{item.categoria.nome}</span>
+                  {item.gasto > 0 && <span className="money shrink-0 text-xs font-medium opacity-75">já gastou {formatCurrency(item.gasto)}</span>}
+                </button>
+              );
+            })}
+          </div>
+          {novaCategoria && (
+            <div className="mt-4">
+              <label className="field-label" htmlFor="novo-valor-planejado">Quanto quer gastar nela neste mês? (R$)</label>
+              <input
+                id="novo-valor-planejado"
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                autoFocus
+                placeholder="Ex.: 500"
+                value={novoValor}
+                onChange={(event) => setNovoValor(event.target.value)}
+                className="field money w-full"
+              />
+              <button
+                type="button"
+                disabled={!podeAdicionar}
+                onClick={() => onSave(novaCategoria, novoValor)}
+                className="btn-primary mt-3 w-full disabled:opacity-40 sm:w-auto"
+              >
+                <Plus size={16} /> Adicionar ao plano
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="mt-3 flex flex-col gap-3">
+        {planejadas.map((item) => (
+          <PlanRow
             key={item.categoria.id}
             item={item}
             saving={savingCategory === item.categoria.id}
             onSave={(value) => onSave(item.categoria.id, value)}
           />
         ))}
-        {comLimiteOuGasto.length === 0 && (
+        {planejadas.length === 0 && (
           <p className="ledger-card rounded-card bg-white p-4 text-sm text-ink-500 shadow-card dark:bg-ink-700 dark:text-ink-100">
-            Nenhum gasto anotado ainda neste mês. Quando anotar, as categorias aparecem aqui para você colocar um limite.
+            Nada planejado ainda. Toque numa categoria acima e coloque quanto quer gastar nela.
           </p>
         )}
       </div>
-
-      {restantes.length > 0 && (
-        <details className="mt-3 rounded-card border border-ink-100 bg-white px-4 py-3 dark:border-ink-700 dark:bg-ink-700">
-          <summary className="cursor-pointer list-none text-sm font-semibold text-ink-500 underline decoration-ink-200 underline-offset-4 hover:text-ink-900 dark:text-ink-100">
-            Colocar limite em outra categoria ({restantes.length})
-          </summary>
-          <div className="mt-3 flex flex-col gap-3">
-            {restantes.map((item) => (
-              <BudgetRow
-                key={item.categoria.id}
-                item={item}
-                saving={savingCategory === item.categoria.id}
-                onSave={(value) => onSave(item.categoria.id, value)}
-              />
-            ))}
-          </div>
-        </details>
-      )}
     </section>
   );
 }
 
-function BudgetRow({ item, saving, onSave }) {
-  const [value, setValue] = useState(item.limite ? String(item.limite) : '');
-  useEffect(() => {
-    setValue(item.limite ? String(item.limite) : '');
-  }, [item.limite]);
+function PlanRow({ item, saving, onSave }) {
+  const [value, setValue] = useState(String(item.limite));
+  useEffect(() => { setValue(String(item.limite)); }, [item.limite]);
 
   const Icon = getIcon(item.categoria.icone);
   const color = getColor(item.categoria.corKey);
   const width = Math.min(100, Math.round(item.percentual));
-  const mudou = value !== (item.limite ? String(item.limite) : '');
+  const mudou = value !== String(item.limite);
 
-  let situacao = null;
-  if (item.limite > 0) {
-    if (item.status === 'excedido') {
-      situacao = <p className="mt-1.5 text-sm font-semibold text-signal-500 dark:text-signal-400">Passou do limite em {formatCurrency(Math.abs(item.restante))}.</p>;
-    } else if (item.status === 'atencao') {
-      situacao = <p className="mt-1.5 text-sm font-semibold text-pending-600 dark:text-pending-400">Quase no limite: restam {formatCurrency(item.restante)}.</p>;
-    } else {
-      situacao = <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-100">Ainda pode gastar {formatCurrency(item.restante)} aqui.</p>;
-    }
+  let situacao;
+  if (item.status === 'excedido') {
+    situacao = <p className="mt-1.5 text-sm font-semibold text-signal-500 dark:text-signal-400">Passou do planejado em {formatCurrency(Math.abs(item.restante))}.</p>;
+  } else if (item.status === 'atencao') {
+    situacao = <p className="mt-1.5 text-sm font-semibold text-pending-600 dark:text-pending-400">Quase lá: restam {formatCurrency(item.restante)}.</p>;
+  } else {
+    situacao = <p className="mt-1.5 text-sm text-ink-500 dark:text-ink-100">Ainda pode gastar {formatCurrency(item.restante)} aqui.</p>;
   }
 
   return (
     <div className="ledger-card rounded-card bg-white p-4 shadow-card dark:bg-ink-700">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <span className={`category-tab flex h-10 w-10 shrink-0 items-center justify-center ${color.marker}`}>
           <Icon size={17} strokeWidth={2} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink-900 dark:text-ink-50">{item.categoria.nome}</p>
-          <p className="text-xs text-ink-500 dark:text-ink-100">
-            {item.limite > 0
-              ? <>Gastou <span className="money font-semibold">{formatCurrency(item.gasto)}</span> de <span className="money font-semibold">{formatCurrency(item.limite)}</span></>
-              : <>Gastou <span className="money font-semibold">{formatCurrency(item.gasto)}</span> · sem limite</>}
+          <p className="break-words text-sm font-semibold text-ink-900 dark:text-ink-50">{item.categoria.nome}</p>
+          <p className="break-words text-xs text-ink-500 dark:text-ink-100">
+            Gastou <span className="money font-semibold">{formatCurrency(item.gasto)}</span> de <span className="money font-semibold">{formatCurrency(item.limite)}</span>
           </p>
         </div>
       </div>
 
-      {item.limite > 0 && (
+      <div
+        className="mt-3 h-2 overflow-hidden rounded-pill bg-paper-dim dark:bg-ink-900"
+        role="progressbar"
+        aria-label={`Uso do planejado de ${item.categoria.nome}`}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={Math.round(item.percentual)}
+      >
         <div
-          className="mt-3 h-2 overflow-hidden rounded-pill bg-paper-dim dark:bg-ink-900"
-          role="progressbar"
-          aria-label={`Uso do limite de ${item.categoria.nome}`}
-          aria-valuemin="0"
-          aria-valuemax="100"
-          aria-valuenow={Math.round(item.percentual)}
-        >
-          <div
-            className={`h-full rounded-pill transition-[width] ${item.status === 'excedido' ? 'bg-signal-500' : item.status === 'atencao' ? 'bg-pending-400' : 'bg-ledger-600'}`}
-            style={{ width: `${width}%` }}
-          />
-        </div>
-      )}
+          className={`h-full rounded-pill transition-[width] ${item.status === 'excedido' ? 'bg-signal-500' : item.status === 'atencao' ? 'bg-pending-400' : 'bg-ledger-600'}`}
+          style={{ width: `${width}%` }}
+        />
+      </div>
       {situacao}
 
-      <div className="mt-3 flex items-end gap-2">
-        <label className="min-w-0 flex-1">
-          <span className="field-label">Limite do mês (R$)</span>
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            placeholder="Sem limite"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            className="field money"
-          />
-        </label>
+      <label className="field-label mt-3" htmlFor={`planejado-${item.categoria.id}`}>Planejado para o mês (R$)</label>
+      <input
+        id={`planejado-${item.categoria.id}`}
+        type="number"
+        min="0"
+        step="0.01"
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+        className="field money w-full"
+      />
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <button
           type="button"
           onClick={() => onSave(value)}
           disabled={saving || !mudou}
-          className="btn-quiet shrink-0 disabled:opacity-40"
+          className="btn-primary flex-1 disabled:opacity-40"
         >
-          {saving ? 'Salvando…' : 'Salvar'}
+          {saving ? 'Salvando…' : 'Salvar valor'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onSave('')}
+          disabled={saving}
+          className="btn-quiet flex-1 text-signal-500 dark:text-signal-400"
+        >
+          <Trash2 size={15} /> Tirar do plano
         </button>
       </div>
-      <p className="mt-1.5 text-xs text-ink-500 dark:text-ink-100">Deixe vazio e salve para tirar o limite.</p>
     </div>
   );
 }
@@ -282,7 +271,6 @@ export function ClosingSection({
   if (saved) {
     return (
       <section aria-label="Fechar o mês">
-        <SectionTitle step={3} title="Fechar o mês" />
         <div className="ledger-card relative overflow-hidden rounded-card bg-ledger-50 p-5 dark:bg-ink-700">
           <span className="stamp stamp-static absolute right-4 top-4 bg-ledger-500/10 px-2.5 py-1 text-xs text-ledger-700 dark:text-ledger-400">Mês fechado</span>
           <div className="flex items-center gap-2 text-ledger-700 dark:text-ledger-400">
@@ -316,11 +304,7 @@ export function ClosingSection({
 
   return (
     <section aria-label="Fechar o mês">
-      <SectionTitle
-        step={3}
-        title="Fechar o mês"
-        hint="Quando o mês acabar, feche o capítulo: o app guarda um resumo e confere se o livro bate com a sua conta de verdade."
-      />
+      <p className="mb-3 text-sm text-ink-500 dark:text-ink-100">Quando o mês acabar, feche o capítulo: o app guarda um resumo e confere se o livro bate com a sua conta de verdade.</p>
       <div className="ledger-card rounded-card bg-white px-4 py-2 shadow-card dark:bg-ink-700 sm:px-5">
         <MoneyLine label="Entrou de verdade (já recebido)" value={summary.receitas} tone="green" />
         <MoneyLine label="Saiu de verdade (já pago)" value={summary.despesas} />

@@ -142,7 +142,7 @@ export default function OpcoesPage() {
   return (
     <>
       <Topbar title="Opções" icon={Settings} />
-      <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8">
+      <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4 pb-10 md:p-8">
         <section className="ledger-card rounded-card bg-white p-4 dark:bg-ink-700">
           <div className="flex items-start gap-3">
             <span className="category-tab flex h-10 w-10 shrink-0 items-center justify-center bg-ledger-50 text-ledger-600">
@@ -184,7 +184,7 @@ export default function OpcoesPage() {
               </p>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 divide-x divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900">
+          <div className="mt-4 grid grid-cols-1 divide-y divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             <button
               type="button"
               onClick={handleExportarBackup}
@@ -236,8 +236,8 @@ export default function OpcoesPage() {
         </section>
 
         <section className="ledger-card rounded-card bg-white p-4 dark:bg-ink-700">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <h2 className="text-sm font-semibold text-ink-900 dark:text-ink-50">Apagar dados deste aparelho</h2>
               <p className="mt-0.5 text-xs leading-relaxed text-ink-500 dark:text-ink-100">Remove contas, categorias e planejamentos locais.</p>
             </div>

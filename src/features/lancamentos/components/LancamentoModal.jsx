@@ -269,8 +269,8 @@ export default function LancamentoModal({
           </p>
         )}
 
-        <div className="grid grid-cols-2 gap-3 mb-3">
-          <div>
+        <div className="grid grid-cols-1 gap-3 mb-3 sm:grid-cols-2">
+          <div className="min-w-0">
             <label className="field-label">
               {isNew && ['parcelado', 'simulacao'].includes(form.modo) ? 'Valor total' : 'Valor'}
             </label>
@@ -287,7 +287,7 @@ export default function LancamentoModal({
               placeholder="0,00"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className="field-label">
               {isNew && form.modo === 'recorrente' ? 'Dia do mês' : 'Data'}
             </label>
@@ -321,7 +321,7 @@ export default function LancamentoModal({
         <input
           value={form.descricao}
           onChange={(e) => update('descricao', e.target.value)}
-          className="field"
+          className="field mb-3 w-full"
           placeholder="Ex: Aluguel"
         />
 
@@ -341,7 +341,7 @@ export default function LancamentoModal({
                 aria-label="Valor do ajuste"
               />
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => aplicarAjuste('subtrair')}
@@ -380,7 +380,7 @@ export default function LancamentoModal({
         )}
 
         {!(isNew && form.modo === 'recorrente') && (
-          <div className="flex gap-1.5 mb-3 -mt-1.5">
+          <div className="flex flex-wrap gap-1.5 mb-3">
             {[
               { label: 'Hoje', dias: 0 },
               { label: 'Ontem', dias: -1 },
@@ -406,8 +406,8 @@ export default function LancamentoModal({
         )}
 
         {isNew && form.modo === 'parcelado' && (
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <div>
+          <div className="grid grid-cols-1 gap-3 mb-3 sm:grid-cols-2">
+            <div className="min-w-0">
               <label className="field-label">Número de parcelas</label>
               <input
                 required
@@ -438,7 +438,7 @@ export default function LancamentoModal({
             <p className="flex items-center gap-2 text-sm font-medium text-ink-900 dark:text-ink-50">
               <ShoppingCart size={16} /> Simulação da compra
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="text-xs text-ink-300">
                 Entrada
               <input type="number" inputMode="decimal" min="0" max={Number(form.valor) || undefined} step="0.01" value={form.entrada} onChange={(e) => update('entrada', e.target.value)} className="field money mt-1" />
@@ -487,11 +487,11 @@ export default function LancamentoModal({
           value={form.observacoes}
           onChange={(e) => update('observacoes', e.target.value)}
           rows={2}
-          className="field"
+          className="field w-full resize-none"
         />
 
         {!isNew && (
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             <button type="button" onClick={() => onDuplicate(initialData)} className="btn-quiet text-xs">
               Duplicar lançamento
             </button>
