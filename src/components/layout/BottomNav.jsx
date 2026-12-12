@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Receipt, Tag, CalendarRange } from 'lucide-react';
+import { CalendarRange, Home, Receipt, Settings } from 'lucide-react';
 
 const ITEMS = [
-  { to: __NATIVE_ANDROID_BUILD__ ? '/' : '/lancamentos', label: 'Lançamentos', icon: Receipt },
-  { to: '/resumo', label: 'Resumo', icon: LayoutDashboard },
+  { to: '/', label: 'Início', icon: Home },
+  { to: '/lancamentos', label: 'Contas', icon: Receipt },
   { to: '/planejamento', label: 'Planejar', icon: CalendarRange },
-  { to: '/categorias', label: 'Categorias', icon: Tag },
+  { to: '/opcoes', label: 'Opções', icon: Settings },
 ];
 
 /** Visible on mobile only (< md). Desktop uses <Sidebar /> instead. */
@@ -22,7 +22,7 @@ export default function BottomNav() {
           <NavLink
             key={item.to}
             to={item.to}
-            end={item.to === '/' || item.to === '/lancamentos'}
+            end={item.to === '/'}
             className={({ isActive }) =>
               `flex flex-1 min-w-0 flex-col items-center gap-1 py-2.5 px-0.5 text-[10px] font-medium ${
                 isActive ? 'text-ledger-600 dark:text-ledger-400' : 'text-ink-500 dark:text-ink-300'

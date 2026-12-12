@@ -1,58 +1,43 @@
-import { lancamentosRepository } from './firebase/lancamentosRepository.js';
-import { categoriasRepository } from './firebase/categoriasRepository.js';
-import { regrasCategorizacaoRepository } from './firebase/regrasCategorizacaoRepository.js';
-import { recorrenciasRepository } from './firebase/recorrenciasRepository.js';
-import { metasRepository } from './firebase/metasRepository.js';
-import { valorLivreRepository } from './firebase/valorLivreRepository.js';
-import { planejamentoRepository } from './firebase/planejamentoRepository.js';
-import { fechamentosRepository } from './firebase/fechamentosRepository.js';
-import { gestorRepository } from './firebase/gestorRepository.js';
-import { configuracoesRepository } from './firebase/configuracoesRepository.js';
-import { isNativeLocalDatabaseAvailable, getLocalDatabase } from '../db/localDatabase.js';
-import { createSqliteRepositories } from './sqlite/repositories.js';
-
-/** @type {import('./contracts.js').Repositories} */
-const firebaseRepositories = {
-  lancamentos: lancamentosRepository,
-  categorias: categoriasRepository,
-  regrasCategorizacao: regrasCategorizacaoRepository,
-  recorrencias: recorrenciasRepository,
-  metas: metasRepository,
-  valorLivre: valorLivreRepository,
-  planejamento: planejamentoRepository,
-  fechamentos: fechamentosRepository,
-  gestor: gestorRepository,
-  configuracoes: configuracoesRepository,
-};
+import {
+  clearLocalData,
+  exportLocalData,
+  getLocalDatabase,
+  importLocalData,
+  isNativeLocalDatabaseAvailable,
+} from '../db/localDatabase.js';
+import { createLocalRepositories, createSqliteRepositories } from './sqlite/repositories.js';
+import { createWebLocalStore } from './local/webLocalStore.js';
 
 /**
- * Escolhe a implementação de repositórios conforme a plataforma. Hoje só
- * existe a implementação Firebase — a Fase 3 (SQLite no Android) adiciona
- * `./sqlite/*Repository.js` e passa a retorná-la aqui quando
- * `Capacitor.isNativePlatform()` for verdadeiro. Nenhum código fora deste
- * arquivo deve decidir qual implementação usar.
- *
- * @returns {import('./contracts.js').Repositories}
+ * Modo simples/local: Android usa SQLite e a web usa localStorage.
+ * Nenhum caminho normal inicializa Firebase, login ou sincronização.
+ * Os repositórios Firebase antigos continuam no repo, fora deste provider.
  */
-let activeRepositories = firebaseRepositories;
+const repositoryNames = [
+  'lancamentos', 'categorias', 'regrasCategorizacao', 'recorrencias', 'metas',
+  'valorLivre', 'planejamento', 'fechamentos', 'gestor', 'configuracoes',
+];
+
+let activeRepositories = null;
+let activeWebStore = null;
 let initialization;
 
 export async function initializeRepositories({ force = false } = {}) {
-  if (!isNativeLocalDatabaseAvailable()) {
-    activeRepositories = firebaseRepositories;
-    return activeRepositories;
-  }
   if (force) initialization = undefined;
   if (!initialization) {
-    initialization = getLocalDatabase()
-      .then((driver) => {
-        activeRepositories = createSqliteRepositories(driver);
-        return activeRepositories;
-      })
-      .catch((error) => {
-        initialization = undefined;
-        throw error;
-      });
+    initialization = (async () => {
+      if (isNativeLocalDatabaseAvailable()) {
+        activeWebStore = null;
+        activeRepositories = createSqliteRepositories(await getLocalDatabase());
+      } else {
+        activeWebStore = createWebLocalStore();
+        activeRepositories = createLocalRepositories(activeWebStore);
+      }
+      return activeRepositories;
+    })().catch((error) => {
+      initialization = undefined;
+      throw error;
+    });
   }
   return initialization;
 }
@@ -61,13 +46,36 @@ export function getRepositories() {
   return activeRepositories;
 }
 
-const repositoryNames = Object.keys(firebaseRepositories);
 export const repositories = Object.fromEntries(repositoryNames.map((name) => [
   name,
   new Proxy({}, {
     get(_target, property) {
+      if (!activeRepositories) throw new Error('Banco local ainda não foi inicializado.');
       const method = activeRepositories[name]?.[property];
       return typeof method === 'function' ? method.bind(activeRepositories[name]) : method;
     },
   }),
 ]));
+
+/** Backup manual: snapshot completo dos dados locais, sem nuvem. */
+export async function exportManualBackup() {
+  await initializeRepositories();
+  return isNativeLocalDatabaseAvailable()
+    ? exportLocalData()
+    : activeWebStore.exportSnapshot();
+}
+
+/** Restaura um backup manual substituindo os dados locais atuais. */
+export async function importManualBackup(snapshot) {
+  await initializeRepositories();
+  return isNativeLocalDatabaseAvailable()
+    ? importLocalData(snapshot)
+    : activeWebStore.importSnapshot(snapshot);
+}
+
+/** Apaga somente os dados locais deste aparelho/navegador. */
+export async function clearManualLocalData() {
+  await initializeRepositories();
+  if (isNativeLocalDatabaseAvailable()) await clearLocalData();
+  else await activeWebStore.clear();
+}

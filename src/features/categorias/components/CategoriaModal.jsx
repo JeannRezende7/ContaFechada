@@ -45,7 +45,7 @@ export default function CategoriaModal({ open, tipo, initialData = null, onClose
     <div className="fixed inset-0 bg-ink-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center z-30 px-0 sm:px-4">
       <form
         onSubmit={handleSubmit}
-        className="app-modal-sheet bg-white dark:bg-ink-700 w-full sm:max-w-md rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop overflow-y-auto"
+        className="app-modal-sheet ledger-sheet bg-white dark:bg-ink-700 w-full sm:max-w-md rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop overflow-y-auto"
       >
         <ModalHeader
           onBack={onClose}

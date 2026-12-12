@@ -1,28 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Home, RefreshCw } from 'lucide-react';
+import { BookOpenCheck, Home, Plus, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
-import {
-  getDashboardData,
-  getDashboardMemoryCache,
-  syncDashboardRecorrencias,
-  clearDashboardMemoryCache,
-} from '../services/dashboardService.js';
+import { getDashboardData, syncDashboardRecorrencias } from '../services/dashboardService.js';
 import { repositories } from '../../../repositories/index.js';
 import FinancialTotalsGrid from '../../../components/ui/FinancialTotalsGrid.jsx';
 import LoadingScreen from '../../../components/ui/LoadingScreen.jsx';
 import MonthNav from '../../../components/ui/MonthNav.jsx';
 import Topbar from '../../../components/layout/Topbar.jsx';
-import SectionTabs from '../../../components/ui/SectionTabs.jsx';
 import { getCurrentMonthKey } from '../../../utils/monthKey.js';
 import {
   BudgetAlerts,
   UpcomingBills,
 } from '../components/DashboardSections.jsx';
-import { calcularPlanejamentoCategorias } from '../../valor-livre/utils/valorLivre.js';
-import { useSyncRevision } from '../../sync/hooks/useSyncRevision.js';
 
 export default function DashboardPage() {
-  const syncRevision = useSyncRevision();
   const { user } = useAuth();
   const uid = user?.uid;
   const [monthKey, setMonthKey] = useState(getCurrentMonthKey());
@@ -32,119 +24,34 @@ export default function DashboardPage() {
   const [loadError, setLoadError] = useState(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const [distribuicaoValorLivre, setDistribuicaoValorLivre] = useState([]);
-
-  useEffect(() => {
-    if (syncRevision > 0) clearDashboardMemoryCache(uid);
-  }, [uid, syncRevision]);
+  const [orcamentos, setOrcamentos] = useState({});
 
   useEffect(() => {
     if (!uid) return;
     let cancelled = false;
-    let serverApplied = false;
-    let cachePainted = false;
-    let timeoutId;
-    const startedAt = performance.now();
-    const memory = getDashboardMemoryCache(uid, monthKey);
-
-    if (memory) {
-      cachePainted = true;
-      setIndicators(memory.indicators);
-      setDashboardItems({ atual: memory.lancamentosAtual || [], anterior: memory.lancamentosAnterior || [] });
-      setRefreshing(false);
-      return () => {
-        cancelled = true;
-      };
-    } else {
-      setIndicators(null);
-    }
     setLoadError(null);
     setRefreshing(true);
-
-    // Paint IndexedDB data immediately when this month was visited before.
-    // An empty cache is not shown as a real zero balance because it may only
-    // mean the query has never been cached on this device.
-    if (!memory) {
-      getDashboardData(uid, monthKey, { source: 'cache', dataRepositories: repositories })
-        .then((cached) => {
-          if (cancelled || serverApplied || cached.documentCount === 0) return;
-          cachePainted = true;
-          setIndicators(cached.indicators);
-          setDashboardItems({ atual: cached.lancamentosAtual || [], anterior: cached.lancamentosAnterior || [] });
-          if (import.meta.env.DEV) {
-            console.debug(`[dashboard] cache em ${Math.round(performance.now() - startedAt)}ms`);
-          }
-        })
-        .catch(() => {
-          // Cache misses are expected on the first visit.
-        });
-    }
-
-    const timeout = new Promise((_, reject) => {
-      timeoutId = window.setTimeout(
-        () => reject(new Error('O carregamento demorou mais que o esperado.')),
-        12000
-      );
+    (async () => {
+      await repositories.categorias.ensureDefaults(uid);
+      await syncDashboardRecorrencias(uid, monthKey, repositories).catch(() => null);
+      const [data, categoryItems, monthlyPlan] = await Promise.all([
+        getDashboardData(uid, monthKey, { dataRepositories: repositories }),
+        repositories.categorias.list(uid),
+        repositories.planejamento.getMensal(uid, monthKey),
+      ]);
+      if (cancelled) return;
+      setIndicators(data.indicators);
+      setDashboardItems({ atual: data.lancamentosAtual || [], anterior: data.lancamentosAnterior || [] });
+      setCategorias(categoryItems);
+      setOrcamentos(monthlyPlan.orcamentos ?? {});
+      setRefreshing(false);
+    })().catch((error) => {
+      if (cancelled) return;
+      setRefreshing(false);
+      setLoadError(error.message || 'Não foi possível abrir seu livro-caixa.');
     });
-
-    Promise.race([getDashboardData(uid, monthKey, { source: 'server', dataRepositories: repositories }), timeout])
-      .then((data) => {
-        if (cancelled) return;
-        serverApplied = true;
-        setIndicators(data.indicators);
-        setDashboardItems({ atual: data.lancamentosAtual || [], anterior: data.lancamentosAnterior || [] });
-        setRefreshing(false);
-        if (import.meta.env.DEV) {
-          console.debug(`[dashboard] servidor em ${Math.round(performance.now() - startedAt)}ms`);
-        }
-
-        // Recurrences are maintenance work, not a prerequisite for painting
-        // totals. Refresh only if the background pass creates something.
-        const syncStartedAt = performance.now();
-        syncDashboardRecorrencias(uid, monthKey, repositories)
-          .then((updated) => {
-            if (cancelled || !updated) return;
-            setIndicators(updated.indicators);
-            setDashboardItems({ atual: updated.lancamentosAtual || [], anterior: updated.lancamentosAnterior || [] });
-          })
-          .catch((error) => {
-            if (import.meta.env.DEV) console.debug('[dashboard] sincronização de recorrências falhou', error);
-          })
-          .finally(() => {
-            if (import.meta.env.DEV) {
-              console.debug(`[dashboard] recorrências em ${Math.round(performance.now() - syncStartedAt)}ms`);
-            }
-          });
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setRefreshing(false);
-        if (!cachePainted) {
-          setLoadError(error.message || 'Não foi possível carregar os totalizadores.');
-        }
-      })
-      .finally(() => window.clearTimeout(timeoutId));
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeoutId);
-    };
-  }, [uid, monthKey, reloadToken, syncRevision]);
-
-  useEffect(() => {
-    if (!uid) return;
-    repositories.categorias.list(uid).then(setCategorias);
-  }, [uid, syncRevision]);
-
-  useEffect(() => {
-    if (!uid) return;
-    let cancelled = false;
-    setDistribuicaoValorLivre([]);
-    repositories.valorLivre.getDistribuicaoMensal(uid, monthKey)
-      .then((items) => { if (!cancelled) setDistribuicaoValorLivre(items); })
-      .catch(() => { if (!cancelled) setDistribuicaoValorLivre([]); });
     return () => { cancelled = true; };
-  }, [uid, monthKey, syncRevision]);
+  }, [uid, monthKey, reloadToken]);
 
   const categoriasById = useMemo(
     () => Object.fromEntries(categorias.map((c) => [c.id, c])),
@@ -157,15 +64,31 @@ export default function DashboardPage() {
     return { pagas, total: despesas.length, pct: despesas.length ? Math.round((pagas / despesas.length) * 100) : 0 };
   }, [dashboardItems.atual]);
 
-  const resumoValorLivre = useMemo(
-    () => calcularPlanejamentoCategorias(dashboardItems.atual, distribuicaoValorLivre),
-    [dashboardItems.atual, distribuicaoValorLivre]
-  );
+  const resumoPlanejamento = useMemo(() => {
+    const gastoPorCategoria = {};
+    for (const item of dashboardItems.atual) {
+      if (item.tipo !== 'despesa' || !item.categoriaId) continue;
+      gastoPorCategoria[item.categoriaId] = (gastoPorCategoria[item.categoriaId] ?? 0) + Number(item.valor || 0);
+    }
+    return {
+      itens: Object.entries(orcamentos)
+        .filter(([, planejado]) => Number(planejado) > 0)
+        .map(([categoriaId, planejado]) => ({
+          id: categoriaId,
+          nome: categoriasById[categoriaId]?.nome,
+          planejado: Number(planejado),
+          gasto: gastoPorCategoria[categoriaId] ?? 0,
+          restante: Number(planejado) - (gastoPorCategoria[categoriaId] ?? 0),
+        })),
+    };
+  }, [dashboardItems.atual, orcamentos, categoriasById]);
+
+  const capituloVazio = dashboardItems.atual.length === 0;
 
   if (loadError && !indicators) {
     return (
       <>
-        <Topbar title="Resumo" icon={Home} />
+        <Topbar title="Início" icon={Home} />
         <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3 px-6 text-center">
           <p className="text-sm text-ink-500 dark:text-ink-100">{loadError}</p>
           <button
@@ -184,7 +107,7 @@ export default function DashboardPage() {
   if (!indicators) {
     return (
       <>
-        <Topbar title="Resumo" icon={Home} />
+        <Topbar title="Início" icon={Home} />
         <LoadingScreen />
       </>
     );
@@ -192,8 +115,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <Topbar title="Resumo" icon={Home} />
-      <SectionTabs area="resumo" />
+      <Topbar title="Início" icon={Home} />
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
         <MonthNav monthKey={monthKey} onChange={setMonthKey} />
         <div className="h-5 -mt-2 mb-1 text-right" aria-live="polite">
@@ -206,14 +128,29 @@ export default function DashboardPage() {
         </div>
 
         <FinancialTotalsGrid
-          incomeLabel="Receitas"
+          incomeLabel="A receber"
           incomeValue={indicators?.totalAReceber ?? 0}
-          expenseLabel="Despesas"
+          expenseLabel="A pagar"
           expenseValue={indicators?.totalAPagar ?? 0}
           expenseHint={indicators?.contasAtrasadas ? `${indicators.contasAtrasadas} atrasada(s)` : undefined}
-          balanceLabel="Saldo"
+          balanceLabel="Saldo do capítulo"
           balanceValue={indicators?.saldoMes ?? 0}
         />
+
+        {capituloVazio && (
+          <section className="ledger-card mt-4 rounded-card bg-white px-5 py-6 text-center dark:bg-ink-700">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ledger-50 text-ledger-600">
+              <BookOpenCheck size={23} strokeWidth={1.75} />
+            </span>
+            <h2 className="mt-3 font-chapter text-xl font-semibold text-ink-900 dark:text-ink-50">Seu capítulo está em branco</h2>
+            <p className="mx-auto mt-1 max-w-sm text-sm leading-relaxed text-ink-500 dark:text-ink-100">
+              Anote sua primeira conta ou receita. Não precisa de conta, login ou internet: tudo fica guardado neste aparelho.
+            </p>
+            <Link to="/lancamentos" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-pill bg-ledger-500 px-5 py-2.5 text-sm font-semibold text-white shadow-card transition-colors hover:bg-ledger-600">
+              <Plus size={16} strokeWidth={2.25} /> Anotar primeira conta
+            </Link>
+          </section>
+        )}
 
         {progressoContas.total > 0 && (
           <div className="ledger-card mt-3 rounded-card bg-white px-4 py-3 dark:bg-ink-700">
@@ -237,7 +174,7 @@ export default function DashboardPage() {
         )}
 
         <UpcomingBills items={dashboardItems.atual} categoriasById={categoriasById} />
-        <BudgetAlerts resumo={resumoValorLivre} />
+        <BudgetAlerts resumo={resumoPlanejamento} />
       </div>
     </>
   );

@@ -1,4 +1,3 @@
-import { getAnalyticsReady } from '../firebase/config.js';
 
 /**
  * Event catalog (docs/ROADMAP_MONETIZACAO.txt, Fase 10 "Eventos minimos") — one
@@ -21,16 +20,7 @@ export const EVENTS = {
 };
 
 /**
- * Logs `event` with `params` once Analytics resolves (or silently does
- * nothing if unavailable — see `getAnalyticsReady` in firebase/config.js).
- * Never awaited by callers, never throws into caller code.
+ * Modo simples/local: nenhum evento sai do aparelho.
+ * A função continua existindo para compatibilidade com telas antigas.
  */
-export function track(event, params = {}) {
-  getAnalyticsReady()
-    .then((ready) => {
-      if (ready) ready.logEvent(ready.analytics, event, params);
-    })
-    .catch(() => {
-      // Analytics é observação, nunca deve derrubar a ação que está observando.
-    });
-}
+export function track() {}

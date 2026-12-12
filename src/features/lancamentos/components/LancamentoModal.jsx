@@ -24,9 +24,8 @@ const EMPTY = {
 
 const MODOS = [
   { key: 'normal', label: 'Única' },
-  { key: 'recorrente', label: 'Recorrente' },
+  { key: 'recorrente', label: 'Todo mês' },
   { key: 'parcelado', label: 'Parcelado' },
-  { key: 'simulacao', label: 'Simular compra' },
 ];
 
 /**
@@ -209,11 +208,11 @@ export default function LancamentoModal({
     <div className="fixed inset-0 bg-ink-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center z-30 px-0 sm:px-4">
       <form
         onSubmit={handleSubmit}
-        className="app-modal-sheet overflow-y-auto bg-white dark:bg-ink-700 w-full sm:max-w-lg rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop"
+        className="app-modal-sheet ledger-sheet overflow-y-auto bg-white dark:bg-ink-700 w-full sm:max-w-lg rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop"
       >
         <ModalHeader
           onBack={onClose}
-          title={copyMode ? 'Duplicar lançamento' : isNew ? 'Novo lançamento' : 'Editar lançamento'}
+          title={copyMode ? 'Duplicar anotação' : isNew ? 'Nova anotação' : 'Editar anotação'}
           actionLabel={saving ? 'Salvando…' : 'Salvar'}
           actionType="submit"
           actionDisabled={saving}

@@ -1,6 +1,6 @@
 {
   "appId": "com.contafechada.app",
-  "appName": "Conta Fechada: Gestor Pessoal",
+  "appName": "Conta Fechada",
   "webDir": "dist-android",
   "plugins": {
     "LocalNotifications": {

@@ -1,4 +1,4 @@
-import { Download, LogIn, ShieldCheck, Smartphone } from 'lucide-react';
+import { BookOpenCheck, Download, ShieldCheck, Smartphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BrandIcon from '../../../components/ui/BrandIcon.jsx';
 
@@ -6,11 +6,11 @@ export default function DownloadAppPage() {
   return (
     <main className="min-h-screen bg-paper px-5 py-10 text-ink-900 dark:bg-ink-900 dark:text-ink-50 sm:flex sm:items-center sm:justify-center">
       <div className="mx-auto w-full max-w-md">
-        <section className="rounded-card bg-white p-6 text-center shadow-pop dark:bg-ink-700 sm:p-8">
+        <section className="ledger-card rounded-card bg-white p-6 text-center shadow-pop dark:bg-ink-700 sm:p-8">
           <BrandIcon size={56} className="mx-auto h-16 w-16" />
           <p className="mt-4 font-display text-2xl font-bold">Conta Fechada</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-500 dark:text-ink-100">
-            Instale a versão Android para usar seus dados diretamente no celular, mesmo sem internet.
+            Um livro-caixa simples no celular: sem login, sem nuvem e com backup manual por arquivo.
           </p>
 
           <a
@@ -25,7 +25,7 @@ export default function DownloadAppPage() {
             to="/lancamentos"
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-pill border border-ledger-500 px-5 py-3 text-sm font-semibold text-ledger-600 transition hover:bg-ledger-50 dark:text-ledger-400 dark:hover:bg-ledger-500/10"
           >
-            <LogIn size={18} /> Entrar na versão Web
+            <BookOpenCheck size={18} /> Usar no navegador
           </Link>
 
           <div className="mt-6 space-y-3 text-left text-xs text-ink-500 dark:text-ink-100">

@@ -1,7 +1,4 @@
-import { listLancamentosByMonth } from '../../lancamentos/services/lancamentosService.js';
-import { listRecorrencias, ensureGeneratedForMonths } from '../../recorrencias/services/recorrenciasService.js';
 import { shiftMonthKey, getCurrentMonthKey } from '../../../utils/monthKey.js';
-import { getUserDoc, setUserDocMerged, getCollectionRevision } from '../../../firebase/firestore.js';
 
 const dashboardMemory = new Map();
 
@@ -12,16 +9,14 @@ function dashboardCacheKey(uid, monthKey) {
 export function getDashboardMemoryCache(uid, monthKey) {
   const entry = dashboardMemory.get(dashboardCacheKey(uid, monthKey)) ?? null;
   if (!entry) return null;
-  const sameRevision = entry.lancamentosRevision === getCollectionRevision(uid, 'lancamentos');
-  const fresh = Date.now() - entry.cachedAt < 5 * 60 * 1000;
-  return sameRevision && fresh ? entry.data : null;
+  const fresh = Date.now() - entry.cachedAt < 30 * 1000;
+  return fresh ? entry.data : null;
 }
 
 export function setDashboardMemoryCache(uid, monthKey, data) {
   dashboardMemory.set(dashboardCacheKey(uid, monthKey), {
     data,
     cachedAt: Date.now(),
-    lancamentosRevision: getCollectionRevision(uid, 'lancamentos'),
   });
 }
 
@@ -115,7 +110,8 @@ function computeComparacao(lancamentosAtual, lancamentosAnterior) {
 
 async function loadDashboardMonths(uid, monthKey, source = 'default', dataRepositories = null) {
   const anterior = shiftMonthKey(monthKey, -1);
-  const listByMonth = dataRepositories?.lancamentos?.listByMonth ?? listLancamentosByMonth;
+  const listByMonth = dataRepositories?.lancamentos?.listByMonth;
+  if (!listByMonth) throw new Error('Repositório local de lançamentos indisponível.');
   const [lancamentosAtual, lancamentosAnterior] = await Promise.all([
     listByMonth(uid, monthKey, { source }),
     listByMonth(uid, anterior, { source }),
@@ -151,25 +147,13 @@ export async function getDashboardData(uid, monthKey, { source = 'default', data
  */
 export async function syncDashboardRecorrencias(uid, monthKey, dataRepositories = null) {
   const anterior = shiftMonthKey(monthKey, -1);
-  const list = dataRepositories?.recorrencias?.list ?? listRecorrencias;
-  const ensureForMonths = dataRepositories?.recorrencias?.ensureGeneratedForMonths ?? ensureGeneratedForMonths;
+  const list = dataRepositories?.recorrencias?.list;
+  const ensureForMonths = dataRepositories?.recorrencias?.ensureGeneratedForMonths;
+  if (!list || !ensureForMonths) return null;
   const recorrencias = await list(uid);
   const gerouAlgo = await ensureForMonths(uid, [anterior, monthKey], recorrencias);
   if (!gerouAlgo) return null;
   const data = await loadDashboardMonths(uid, monthKey, 'server', dataRepositories);
   setDashboardMemoryCache(uid, monthKey, data);
   return data;
-}
-
-const CONFIG_COLLECTION = 'config';
-const CONFIG_DOC = 'geral';
-
-/** Meta mensal de economia do "Desafio de economia" — um único valor por usuário. */
-export async function getMetaEconomiaMensal(uid) {
-  const doc = await getUserDoc(uid, CONFIG_COLLECTION, CONFIG_DOC);
-  return doc?.metaEconomiaMensal ?? null;
-}
-
-export async function setMetaEconomiaMensal(uid, valor) {
-  await setUserDocMerged(uid, CONFIG_COLLECTION, CONFIG_DOC, { metaEconomiaMensal: valor });
 }

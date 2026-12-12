@@ -1,20 +1,15 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Receipt, CheckSquare, Pencil, Trash2 } from 'lucide-react';
+import { Receipt } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext.jsx';
 import { repositories } from '../../../repositories/index.js';
-import { useConfirm, useConfirmChoice } from '../../../contexts/ConfirmContext.jsx';
-import { usePremium } from '../../../contexts/PremiumContext.jsx';
-import { FEATURES } from '../../../config/premium.js';
+import { useConfirmChoice } from '../../../contexts/ConfirmContext.jsx';
 import { getTodayISODate, isSaneISODate } from '../../../utils/formatDate.js';
 import { getCurrentMonthKey } from '../../../utils/monthKey.js';
-import { PERIOD_TYPES, getRangeForPeriod, monthKeysInRange, formatPeriodLabel } from '../../../utils/periodRange.js';
+import { PERIOD_TYPES, getRangeForPeriod, monthKeysInRange } from '../../../utils/periodRange.js';
 import { buildLancamentoMatcher } from '../utils/searchLancamentos.js';
-import { buildCsv, downloadCsv } from '../../../utils/exportCsv.js';
 import LancamentoModal from '../components/LancamentoModal.jsx';
 import RecorrenciaModal from '../components/RecorrenciaModal.jsx';
-import ImportarExtratoModal from '../components/ImportarExtratoModal.jsx';
-import AcoesEmMassaModal from '../components/AcoesEmMassaModal.jsx';
 import {
   ActiveRecurrences,
   LancamentosActions,
@@ -28,7 +23,6 @@ import FinancialTotalsGrid from '../../../components/ui/FinancialTotalsGrid.jsx'
 import FeedbackMessage from '../../../components/ui/FeedbackMessage.jsx';
 import LoadingScreen from '../../../components/ui/LoadingScreen.jsx';
 import Topbar from '../../../components/layout/Topbar.jsx';
-import { useSyncRevision } from '../../sync/hooks/useSyncRevision.js';
 
 // A importação de fatura em PDF foi desativada (docs/ROADMAP_MONETIZACAO.txt,
 // item 2) — o componente, o parser e o pdf.worker continuam no repositório
@@ -64,13 +58,10 @@ function readPeriodSession() {
 }
 
 export default function LancamentosPage() {
-  const syncRevision = useSyncRevision();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const uid = user?.uid;
-  const confirm = useConfirm();
   const confirmChoice = useConfirmChoice();
-  const { guardFeature } = usePremium();
   const initialPeriod = useMemo(readPeriodSession, []);
   const [tab, setTab] = useState('despesa');
   const [periodType, setPeriodType] = useState(initialPeriod.periodType);
@@ -105,10 +96,6 @@ export default function LancamentosPage() {
   const [categoryFilter, setCategoryFilter] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [carregado, setCarregado] = useState(false);
-  const [importModalOpen, setImportModalOpen] = useState(false);
-  const [selecting, setSelecting] = useState(false);
-  const [selectedIds, setSelectedIds] = useState(new Set());
-  const [bulkModalOpen, setBulkModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState('');
 
@@ -123,7 +110,6 @@ export default function LancamentosPage() {
       : `${defaultMonthKeyForNovo}-01`;
 
   const reload = useCallback(async () => {
-    void syncRevision;
     if (!uid) return;
     const meses = monthKeysInRange(gte, lte);
 
@@ -141,7 +127,7 @@ export default function LancamentosPage() {
     setLancamentos(gerouAlgo ? await repositories.lancamentos.listByRange(uid, gte, lte) : items);
     setRecorrencias(todasRecorrencias);
     setCarregado(true);
-  }, [uid, gte, lte, syncRevision]);
+  }, [uid, gte, lte]);
 
   useEffect(() => {
     reload();
@@ -188,8 +174,6 @@ export default function LancamentosPage() {
   );
 
   useEffect(() => {
-    setSelectedIds(new Set());
-    setSelecting(false);
     setQuickFilter('todos');
     setCategoryFilter('');
   }, [tab, gte, lte]);
@@ -298,79 +282,6 @@ export default function LancamentosPage() {
     }
   }
 
-  async function handleExportCsv() {
-    const label = formatPeriodLabel(periodType, anchor, customRange);
-    await exportItems(lancamentosFiltrados, label);
-  }
-
-  async function exportItems(items, label) {
-    const csv = buildCsv(items, [
-      { label: 'Data', value: (l) => l.dataVencimento },
-      { label: 'Descrição', value: (l) => l.descricao },
-      { label: 'Categoria', value: (l) => categoriasById[l.categoriaId]?.nome ?? '' },
-      { label: 'Valor', value: (l) => Number(l.valor).toFixed(2).replace('.', ',') },
-      { label: 'Status', value: (l) => l.status },
-      { label: 'Observações', value: (l) => l.observacoes ?? '' },
-    ]);
-    try {
-      await downloadCsv(`lancamentos-${tab}-${label.replace(/\s+/g, '-')}.csv`, csv);
-      setFeedback('Arquivo de lançamentos preparado para exportação.');
-    } catch {
-      setFeedback('Não foi possível exportar os lançamentos. Tente novamente.');
-    }
-  }
-
-  function toggleSelected(id) {
-    setSelectedIds((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
-
-  async function applyBulk(changes) {
-    const count = selectedIds.size;
-    setSaving(true);
-    setFeedback('');
-    const updates = Object.fromEntries([...selectedIds].map((id) => {
-      const next = Object.fromEntries(Object.entries(changes).map(([field, nextValue]) => [
-        field,
-        nextValue === '' ? null : nextValue,
-      ]));
-      return [id, next];
-    }));
-    try {
-      await repositories.lancamentos.updateEmMassa(uid, updates);
-      setBulkModalOpen(false);
-      setSelectedIds(new Set());
-      setSelecting(false);
-      await reload();
-      setFeedback(`${count} lançamento(s) atualizado(s).`);
-    } catch {
-      setFeedback('Não foi possível atualizar os lançamentos. Tente novamente.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function deleteSelected() {
-    if (!await confirm(`Excluir ${selectedIds.size} lançamento(s) selecionado(s)?`)) return;
-    const count = selectedIds.size;
-    setSaving(true);
-    try {
-      await repositories.lancamentos.removeByIds(uid, [...selectedIds]);
-      setSelectedIds(new Set());
-      setSelecting(false);
-      await reload();
-      setFeedback(`${count} lançamento(s) excluído(s).`);
-    } catch {
-      setFeedback('Não foi possível excluir os lançamentos. Tente novamente.');
-    } finally {
-      setSaving(false);
-    }
-  }
-
   async function handleStatusChange(id, status) {
     setSaving(true);
     try {
@@ -418,7 +329,7 @@ export default function LancamentosPage() {
   if (!carregado) {
     return (
       <>
-        <Topbar title="Lançamentos" icon={Receipt} />
+        <Topbar title="Contas do mês" icon={Receipt} />
         <LoadingScreen />
       </>
     );
@@ -426,7 +337,7 @@ export default function LancamentosPage() {
 
   return (
     <>
-      <Topbar title="Lançamentos" icon={Receipt} />
+      <Topbar title="Contas do mês" icon={Receipt} />
       <div className="mx-auto max-w-4xl p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8">
         <LancamentoTabs tab={tab} onChange={setTab} />
 
@@ -482,54 +393,12 @@ export default function LancamentosPage() {
         <FeedbackMessage message={feedback} error={feedback.startsWith('Não foi')} className="mb-3" />
         <LancamentosActions
           filteredCount={lancamentosFiltrados.length}
-          totalCount={lancamentosDoTipo.length}
-          onExport={handleExportCsv}
-          onImport={() => {
-            if (!guardFeature(FEATURES.IMPORTACAO_EXTRATO)) return;
-            setImportModalOpen(true);
-          }}
-          selecting={selecting}
-          onToggleSelecting={() => {
-            setSelecting((current) => !current);
-            setSelectedIds(new Set());
-          }}
           onNew={() => {
             setEditing(null);
             setDuplicating(false);
             setModalOpen(true);
           }}
         />
-        {selecting && (
-          <div className="mb-3 overflow-hidden rounded-2xl border border-ledger-500/25 bg-gradient-to-br from-white to-ledger-50/50 shadow-card dark:border-ledger-500/20 dark:from-ink-700 dark:to-ink-900/70">
-            <div className="flex items-center justify-between gap-3 px-3.5 py-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ledger-50 text-ledger-600 dark:bg-ledger-500/15 dark:text-ledger-500">
-                  <CheckSquare size={16} strokeWidth={2.2} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-ink-700 dark:text-ink-50">Seleção em massa</p>
-                  <p className="truncate text-[11px] text-ink-300">{selectedIds.size ? 'Escolha uma ação' : 'Toque nos itens abaixo para selecionar'}</p>
-                </div>
-              </div>
-              <span className={`shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-semibold ${selectedIds.size ? 'bg-ledger-500 text-white' : 'bg-ink-50 text-ink-300 dark:bg-ink-700'}`}>
-                {selectedIds.size} {selectedIds.size === 1 ? 'selecionado' : 'selecionados'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2 border-t border-ink-100/80 px-3.5 py-2.5 dark:border-ink-700">
-              <button
-                type="button"
-                onClick={() => setSelectedIds(selectedIds.size > 0 && selectedIds.size === lancamentosFiltrados.length ? new Set() : new Set(lancamentosFiltrados.map((item) => item.id)))}
-                className="rounded-pill px-2 py-1.5 text-xs font-medium text-ledger-600 transition-colors hover:bg-ledger-50 dark:hover:bg-ledger-500/10"
-              >
-                {selectedIds.size > 0 && selectedIds.size === lancamentosFiltrados.length ? 'Desmarcar todos' : 'Marcar todos'}
-              </button>
-              <div className="flex items-center gap-1.5">
-                <button type="button" disabled={saving || !selectedIds.size} onClick={() => setBulkModalOpen(true)} className="flex items-center gap-1.5 rounded-pill bg-ledger-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-ledger-600 disabled:shadow-none disabled:opacity-35"><Pencil size={12} />Editar</button>
-                <button type="button" disabled={saving || !selectedIds.size} onClick={deleteSelected} aria-label="Excluir selecionados" className="flex h-7 w-7 items-center justify-center rounded-full text-signal-500 transition-colors hover:bg-signal-50 disabled:opacity-30"><Trash2 size={14} /></button>
-              </div>
-            </div>
-          </div>
-        )}
         <LancamentosList
           items={lancamentosFiltrados}
           totalCount={lancamentosDoTipo.length}
@@ -545,9 +414,6 @@ export default function LancamentosPage() {
             setDuplicating(false);
             setModalOpen(true);
           }}
-          selecting={selecting}
-          selectedIds={selectedIds}
-          onToggle={toggleSelected}
           filtersActive={Boolean(busca || categoryFilter || quickFilter !== 'todos')}
         />
 
@@ -598,22 +464,6 @@ export default function LancamentosPage() {
         onClose={() => setRecorrenciaModalOpen(false)}
         onSave={handleSaveRecorrencia}
         onDelete={handleDeleteRecorrencia}
-      />
-      <ImportarExtratoModal
-        open={importModalOpen}
-        uid={uid}
-        categorias={categorias}
-        onClose={() => setImportModalOpen(false)}
-        onImported={reload}
-      />
-      <AcoesEmMassaModal
-        open={bulkModalOpen}
-        count={selectedIds.size}
-        tipo={tab}
-        categorias={categorias}
-        onClose={() => setBulkModalOpen(false)}
-        onApply={applyBulk}
-        applying={saving}
       />
     </>
   );

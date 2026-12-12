@@ -6,12 +6,9 @@ import { getColor } from '../colorMap.js';
 import { getIcon } from '../iconMap.js';
 import CategoriaModal from '../components/CategoriaModal.jsx';
 import Topbar from '../../../components/layout/Topbar.jsx';
-import RegrasCategorizacao from '../components/RegrasCategorizacao.jsx';
 import EmptyState from '../../../components/ui/EmptyState.jsx';
-import { useSyncRevision } from '../../sync/hooks/useSyncRevision.js';
 
 export default function CategoriasPage() {
-  const syncRevision = useSyncRevision();
   const { user } = useAuth();
   const uid = user?.uid;
   const [categorias, setCategorias] = useState([]);
@@ -34,7 +31,7 @@ export default function CategoriasPage() {
       await reload();
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid, syncRevision]);
+  }, [uid]);
 
   const doTipo = useMemo(
     () => categorias.filter((c) => c.tipo === tab).sort((a, b) => a.ordem - b.ordem),
@@ -144,10 +141,10 @@ export default function CategoriasPage() {
           </button>
         </div>
 
-        <section className="mb-5 rounded-card bg-white p-3 shadow-card dark:bg-ink-700">
+        <section className="ledger-card mb-5 rounded-card bg-white p-4 shadow-card dark:bg-ink-700">
           <div className="mb-3">
-            <h2 className="text-base font-semibold text-ink-900 dark:text-ink-50">Suas categorias</h2>
-            <p className="mt-0.5 text-xs text-ink-300">Toque para editar. Segure o ícone e arraste para mudar a ordem.</p>
+            <h2 className="font-chapter text-lg font-semibold text-ink-900 dark:text-ink-50">Marcadores do caderno</h2>
+            <p className="mt-0.5 text-xs text-ink-300">Categorias simples para organizar suas contas. Toque para editar; segure e arraste para mudar a ordem.</p>
           </div>
           <div>
           <button
@@ -202,7 +199,6 @@ export default function CategoriasPage() {
             <EmptyState compact className="col-span-full" title={`Nenhuma categoria de ${tab === 'despesa' ? 'despesa' : 'receita'}`} description="Crie uma categoria para organizar seus lançamentos." actionLabel="Adicionar categoria" onAction={() => { setEditing(null); setModalOpen(true); }} />
           )}
         </div>
-        <RegrasCategorizacao uid={uid} categorias={categorias} />
       </div>
 
       <CategoriaModal

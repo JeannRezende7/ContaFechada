@@ -1,10 +1,9 @@
-import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import LoadingScreen from '../components/ui/LoadingScreen.jsx';
 import { useConfirm } from '../contexts/ConfirmContext.jsx';
 
 export default function ProtectedRoute({ children }) {
-  const { user, loading, initializationError, retryDatabase, recreateDatabase } = useAuth();
+  const { loading, initializationError, retryDatabase, recreateDatabase } = useAuth();
   const confirm = useConfirm();
 
   if (loading) return <LoadingScreen />;
@@ -21,7 +20,5 @@ export default function ProtectedRoute({ children }) {
       </div>
     </div>;
   }
-  if (!user) return <Navigate to="/entrar" replace />;
-
   return children;
 }

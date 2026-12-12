@@ -6,11 +6,11 @@ import { Clock, CalendarClock, AlertTriangle, CheckCircle2, ChevronDown } from '
 // + palavra acompanham).
 const STATUS_CONFIG = {
   pendente: { label: 'A pagar', icon: Clock, className: 'bg-ink-500/10 text-ink-500 dark:text-ink-100' },
-  agendado: { label: 'Agendado', icon: CalendarClock, className: 'bg-pending-400/15 text-pending-500' },
+  agendado: { label: 'Agendado', icon: CalendarClock, className: 'bg-pending-400/20 text-pending-700 dark:text-pending-400' },
   atrasado: { label: 'Atrasado', icon: AlertTriangle, className: 'bg-signal-500/10 text-signal-600 dark:text-signal-400' },
   pago: { label: 'Pago', icon: CheckCircle2, className: 'bg-ledger-500/10 text-ledger-700 dark:text-ledger-400' },
   recebido: { label: 'Recebido', icon: CheckCircle2, className: 'bg-ledger-500/10 text-ledger-700 dark:text-ledger-400' },
-  venceHoje: { label: 'Vence hoje', icon: CalendarClock, className: 'bg-pending-400/20 text-pending-500' },
+  venceHoje: { label: 'Vence hoje', icon: CalendarClock, className: 'bg-pending-400/25 text-pending-700 dark:text-pending-400' },
 };
 
 /** Local YYYY-MM-DD for "vence hoje" — never UTC, the due date is a local day. */
@@ -61,7 +61,7 @@ export default function StatusBadge({ status, tipo, onChange, dueDate }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className={`stamp flex items-center gap-1.5 text-[10px] sm:text-[11px] md:text-xs pl-2 pr-1.5 sm:pl-2.5 sm:pr-2 py-1.5 md:py-2 transition-colors ${config.className}`}
+        className={`stamp stamp-compact flex items-center gap-1 px-1.5 py-1.5 md:gap-1.5 md:px-2 md:py-2 transition-colors ${config.className}`}
       >
         <Icon size={12} strokeWidth={2.25} className="md:w-3.5 md:h-3.5" />
         {label}

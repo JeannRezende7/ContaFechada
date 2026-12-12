@@ -1,25 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../lancamentos/services/lancamentosService.js', () => ({
-  listLancamentosByMonth: vi.fn(),
-}));
+const listLancamentosByMonth = vi.fn();
+const listRecorrencias = vi.fn();
+const ensureGeneratedForMonths = vi.fn();
+const dataRepositories = {
+  lancamentos: { listByMonth: listLancamentosByMonth },
+  recorrencias: { list: listRecorrencias, ensureGeneratedForMonths },
+};
 
-vi.mock('../../recorrencias/services/recorrenciasService.js', () => ({
-  listRecorrencias: vi.fn(),
-  ensureGeneratedForMonths: vi.fn(),
-}));
-
-vi.mock('../../../firebase/firestore.js', () => ({
-  getUserDoc: vi.fn(),
-  setUserDocMerged: vi.fn(),
-  getCollectionRevision: vi.fn(() => 0),
-}));
-
-import { listLancamentosByMonth } from '../../lancamentos/services/lancamentosService.js';
-import {
-  listRecorrencias,
-  ensureGeneratedForMonths,
-} from '../../recorrencias/services/recorrenciasService.js';
 import {
   getDashboardData,
   getDashboardMemoryCache,
@@ -62,7 +50,7 @@ describe('dashboardService progressive loading', () => {
   });
 
   it('loads visible totals without waiting for recurrence queries', async () => {
-    const result = await getDashboardData('uid-1', '2026-07');
+    const result = await getDashboardData('uid-1', '2026-07', { dataRepositories });
 
     expect(listLancamentosByMonth).toHaveBeenCalledTimes(2);
     expect(listRecorrencias).not.toHaveBeenCalled();
@@ -73,12 +61,12 @@ describe('dashboardService progressive loading', () => {
   });
 
   it('forwards cache source and keeps cached data in session memory', async () => {
-    const cached = await getDashboardData('uid-cache', '2026-07', { source: 'cache' });
+    const cached = await getDashboardData('uid-cache', '2026-07', { source: 'cache', dataRepositories });
 
     expect(listLancamentosByMonth).toHaveBeenCalledWith('uid-cache', '2026-07', { source: 'cache' });
     expect(getDashboardMemoryCache('uid-cache', '2026-07')).toBe(cached);
 
-    const server = await getDashboardData('uid-cache', '2026-07', { source: 'server' });
+    const server = await getDashboardData('uid-cache', '2026-07', { source: 'server', dataRepositories });
 
     expect(getDashboardMemoryCache('uid-cache', '2026-07')).toBe(server);
   });
@@ -87,7 +75,7 @@ describe('dashboardService progressive loading', () => {
     listRecorrencias.mockResolvedValue([{ id: 'r1', ativo: true }]);
     ensureGeneratedForMonths.mockResolvedValue(false);
 
-    const result = await syncDashboardRecorrencias('uid-1', '2026-07');
+    const result = await syncDashboardRecorrencias('uid-1', '2026-07', dataRepositories);
 
     expect(ensureGeneratedForMonths).toHaveBeenCalledOnce();
     expect(ensureGeneratedForMonths).toHaveBeenCalledWith(
@@ -103,7 +91,7 @@ describe('dashboardService progressive loading', () => {
     listRecorrencias.mockResolvedValue([{ id: 'r1', ativo: true }]);
     ensureGeneratedForMonths.mockResolvedValue(true);
 
-    const result = await syncDashboardRecorrencias('uid-1', '2026-07');
+    const result = await syncDashboardRecorrencias('uid-1', '2026-07', dataRepositories);
 
     expect(listLancamentosByMonth).toHaveBeenCalledTimes(2);
     expect(result.indicators.saldoMes).toBe(750);

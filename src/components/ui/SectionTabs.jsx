@@ -1,26 +1,7 @@
-import { NavLink } from 'react-router-dom';
-
-const AREAS = {
-  resumo: [
-    { to: '/resumo', label: 'Visão geral', end: true },
-    { to: '/resumo/relatorios', label: 'Relatórios' },
-  ],
-  planejamento: [
-    { to: '/planejamento', label: 'Planejamento', end: true },
-    { to: '/planejamento/gestor', label: 'Gestor financeiro' },
-  ],
-};
-
-export default function SectionTabs({ area }) {
-  return (
-    <div className="mx-auto max-w-4xl px-4 pt-4 md:px-8 md:pt-6">
-      <nav aria-label="Seções" className="grid grid-cols-2 gap-1 rounded-pill bg-ink-50 p-1 dark:bg-ink-900">
-        {AREAS[area].map((item) => (
-          <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => `rounded-pill px-3 py-2 text-center text-xs font-semibold transition-colors md:text-sm ${isActive ? 'bg-ledger-500 text-white shadow-card' : 'text-ink-500 hover:text-ledger-700 dark:text-ink-100'}`}>
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
-    </div>
-  );
+/**
+ * Abas antigas de Relatórios/Gestor foram ocultadas no modo simples.
+ * O componente permanece para compatibilidade das telas que ainda o importam.
+ */
+export default function SectionTabs() {
+  return null;
 }

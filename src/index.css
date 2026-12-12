@@ -31,10 +31,7 @@
     border-color: rgb(78 99 124 / 0.5);
   }
   [data-app-content] {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + var(--admob-banner-height, 0px));
-  }
-  body.admob-banner-visible nav[data-bottom-navigation] {
-    bottom: var(--admob-banner-height, 0px);
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
   @media (min-width: 768px) {
     [data-app-content] {
@@ -197,6 +194,25 @@
   .stamp-static {
     transform: rotate(-3deg);
   }
+  /* Carimbo compacto: a utilidade text-[10px] é ampliada globalmente para
+     leitura, então o tamanho do carimbo vive aqui para não roubar largura
+     da descrição no celular. */
+  .stamp-compact {
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  @media (min-width: 768px) {
+    .stamp-compact { font-size: 0.6875rem; }
+  }
+  .ledger-sheet {
+    border: 1px solid rgb(216 225 236 / 0.9);
+    box-shadow:
+      inset 3px 0 0 rgb(246 47 53 / 0.16),
+      0 18px 42px -10px rgb(2 15 12 / 0.48);
+  }
+  .dark .ledger-sheet { border-color: rgb(78 99 124 / 0.45); }
 
   /* Marcador de categoria: aba de fichário (canto externo arredondado). */
   .category-tab {

@@ -1,16 +1,17 @@
 import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { CalendarRange, LayoutDashboard, Receipt, Tag, X } from 'lucide-react';
+import { CalendarRange, Home, Receipt, Settings, Tag, X } from 'lucide-react';
 import BrandIcon from '../ui/BrandIcon.jsx';
 
 const GROUPS = [
   { label: 'Dia a dia', items: [
-    { to: '/', label: 'Lançamentos', icon: Receipt },
-    { to: '/resumo', label: 'Resumo', icon: LayoutDashboard },
+    { to: '/', label: 'Início', icon: Home },
+    { to: '/lancamentos', label: 'Contas', icon: Receipt },
   ] },
   { label: 'Organização', items: [
-    { to: '/planejamento', label: 'Planejamento', icon: CalendarRange },
+    { to: '/planejamento', label: 'Planejar o mês', icon: CalendarRange },
     { to: '/categorias', label: 'Categorias', icon: Tag },
+    { to: '/opcoes', label: 'Opções e backup', icon: Settings },
   ] },
 ];
 
@@ -63,7 +64,7 @@ export default function MobileDrawer({ open, onClose }) {
             </div>
           ))}
         </nav>
-        <p className="border-t border-ink-700 px-3 py-4 text-[11px] text-ink-300">Configurações ficam na engrenagem do topo.</p>
+        <p className="border-t border-ink-700 px-3 py-4 text-[11px] text-ink-300">Tudo fica neste aparelho. Backup é manual, em Opções.</p>
       </aside>
     </div>
   );

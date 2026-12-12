@@ -1,4 +1,4 @@
-import { CheckSquare, Download, FileUp, LayoutGrid, Plus, Repeat, Search, SlidersHorizontal, Sprout, X } from 'lucide-react';
+import { BookOpenCheck, LayoutGrid, Plus, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency.js';
 import CategoriaPicker from '../../categorias/components/CategoriaPicker.jsx';
 import LancamentoRow from './LancamentoRow.jsx';
@@ -41,7 +41,7 @@ export function LancamentosSearch({ busca, onChange, filtersOpen, filtersActive,
         <input
           value={busca}
           onChange={(event) => onChange(event.target.value)}
-          placeholder="pix, mercado, junho, acima de 500..."
+          placeholder="Buscar por nome ou categoria"
           className="w-full rounded-pill border border-ink-100 bg-white dark:bg-ink-900 dark:border-ink-700 text-ink-900 dark:text-ink-50 pl-10 pr-4 py-2.5 text-sm focus:border-ledger-500 transition-colors"
         />
       </div>
@@ -117,54 +117,20 @@ export function LancamentosFilters({ open, quickFilter, categoryFilter, categori
   );
 }
 
-export function LancamentosActions({
-  filteredCount,
-  totalCount,
-  onExport,
-  onImport,
-  onToggleSelecting,
-  selecting,
-  onNew,
-}) {
+export function LancamentosActions({ filteredCount, onNew }) {
   return (
-    <div className="mb-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink-300">{filteredCount} lançamento(s)</p>
-        <button
-          type="button"
-          onClick={onNew}
-          className="flex shrink-0 items-center gap-1.5 rounded-pill bg-ledger-500 text-white pl-3.5 pr-4 py-2.5 text-sm font-medium hover:bg-ledger-600 hover:shadow-card-hover transition-all"
-        >
-          <Plus size={16} strokeWidth={2.25} />
-          Novo <span className="hidden sm:inline text-ledger-200">(N)</span>
-        </button>
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
-        {totalCount > 0 && (
-          <button type="button" onClick={onToggleSelecting} className="flex items-center gap-1 text-sm font-medium text-ledger-500 md:hover:text-ledger-600 transition-colors">
-            <CheckSquare size={14} />
-            {selecting ? 'Sair' : 'Gerenciar vários'}
-          </button>
-        )}
-        {filteredCount > 0 && (
-          <button
-            type="button"
-            onClick={onExport}
-            className="flex items-center gap-1 text-sm text-ink-300 md:hover:text-ledger-600 transition-colors shrink-0"
-          >
-            <Download size={14} strokeWidth={2} />
-            Exportar CSV
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onImport}
-          className="flex items-center gap-1 text-sm text-ink-300 md:hover:text-ledger-600 transition-colors shrink-0"
-        >
-          <FileUp size={14} strokeWidth={2} />
-          Importar
-        </button>
-      </div>
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <p className="text-sm text-ink-500 dark:text-ink-100">
+        {filteredCount} {filteredCount === 1 ? 'anotação' : 'anotações'} neste capítulo
+      </p>
+      <button
+        type="button"
+        onClick={onNew}
+        className="flex shrink-0 items-center gap-1.5 rounded-pill bg-ledger-500 text-white pl-3.5 pr-4 py-2.5 text-sm font-semibold hover:bg-ledger-600 hover:shadow-card-hover transition-all"
+      >
+        <Plus size={16} strokeWidth={2.25} />
+        Anotar
+      </button>
     </div>
   );
 }
@@ -199,13 +165,13 @@ export function LancamentosList({
       {totalCount === 0 && (
         <div className="flex flex-col items-center gap-3 text-center py-14 px-4">
           <span className="w-12 h-12 rounded-full bg-ledger-50 text-ledger-500 flex items-center justify-center">
-            <Sprout size={22} strokeWidth={1.75} />
+            <BookOpenCheck size={22} strokeWidth={1.75} />
           </span>
           <p className="text-sm text-ink-300 max-w-[220px]">
-            Nenhum lançamento neste período ainda. Que tal começar cadastrando um?
+            Nenhuma anotação aqui ainda. Comece pela primeira conta ou receita deste capítulo.
           </p>
           <button type="button" onClick={onNew} className="text-sm font-medium text-ledger-600 hover:underline">
-            + Novo lançamento
+            + Anotar agora
           </button>
         </div>
       )}
@@ -227,7 +193,7 @@ export function ActiveRecurrences({ items, onSelect, onEnd }) {
     <details className="mt-8 group">
       <summary className="flex items-center gap-1.5 text-sm text-ink-300 cursor-pointer select-none list-none">
         <Repeat size={14} strokeWidth={2} />
-        Recorrências ativas ({items.length})
+        Contas que se repetem ({items.length})
       </summary>
       <div className="flex flex-col gap-2 mt-3">
         {items.map((item) => (
@@ -252,7 +218,7 @@ export function ActiveRecurrences({ items, onSelect, onEnd }) {
                   event.stopPropagation();
                   onEnd(item);
                 }}
-                aria-label="Encerrar recorrência"
+                aria-label="Encerrar conta repetida"
                 className="flex items-center gap-1 text-xs text-signal-500 hover:bg-signal-50 rounded-pill px-2 py-1 transition-colors"
               >
                 <X size={13} strokeWidth={2.25} />

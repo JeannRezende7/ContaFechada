@@ -1,6 +1,6 @@
 import { DEFAULT_CATEGORIAS } from '../../features/categorias/data/defaultCategorias.js';
-import { buildImportPayload, buildParcelamentoItems } from '../../features/lancamentos/services/lancamentosService.js';
-import { calcularAporteAutomatico, preverConclusaoMeta } from '../../features/metas/services/metasService.js';
+import { buildImportPayload, buildParcelamentoItems } from '../../features/lancamentos/utils/lancamentoBuilders.js';
+import { calcularAporteAutomatico, preverConclusaoMeta } from '../../features/metas/utils/metasCalculos.js';
 import { clampDayToMonth, getCurrentMonthKey } from '../../utils/monthKey.js';
 import { slugify } from '../../utils/slugify.js';
 import { createLocalDocumentStore } from './localDocumentStore.js';
@@ -13,7 +13,14 @@ function matchesRule(item, rule) {
 }
 
 export function createSqliteRepositories(driver) {
-  const store = createLocalDocumentStore(driver);
+  return createLocalRepositories(createLocalDocumentStore(driver));
+}
+
+/**
+ * Repositórios sobre qualquer store local compatível (SQLite no Android ou
+ * localStorage na web). As telas não sabem — nem precisam saber — qual é.
+ */
+export function createLocalRepositories(store) {
   const domain = (name) => ({
     list: () => store.list(name),
     create: (_uid, data) => store.put(name, data),

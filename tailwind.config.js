@@ -45,8 +45,9 @@ export default {
         },
         // Amber - pending / scheduled
         pending: {
-          400: '#FBBF24',
-          500: '#F59E0B',
+          400: '#F59E0B',
+          500: '#B45309',
+          700: '#92400E',
         },
         // Orange accent - personality touches: recurring badge, illustrations, highlights
         clay: {

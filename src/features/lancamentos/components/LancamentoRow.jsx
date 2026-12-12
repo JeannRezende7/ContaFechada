@@ -13,10 +13,10 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
   return (
     <div
       onClick={() => selecting ? onToggle(lancamento.id) : onClick(lancamento)}
-      className="ledger-row relative flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4 bg-white dark:bg-ink-700 rounded-card
+      className="ledger-row relative flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 md:px-5 md:py-4 bg-white dark:bg-ink-700 rounded-card
                  cursor-pointer hover:z-20 focus-within:z-20 hover:shadow-card-hover hover:-translate-y-px transition-all"
     >
-      <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1">
+      <div className="flex items-center gap-2.5 sm:gap-3 md:gap-4 min-w-0 flex-1">
         {selecting && (
           <input
             type="checkbox"
@@ -28,7 +28,7 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
           />
         )}
         <span
-          className={`category-tab w-9 h-9 md:w-11 md:h-11 flex items-center justify-center shrink-0 ${
+          className={`category-tab w-8 h-8 sm:w-9 sm:h-9 md:w-11 md:h-11 flex items-center justify-center shrink-0 ${
             categoria ? getColor(categoria.corKey).dot : isReceita ? 'bg-ledger-50 text-ledger-600' : 'bg-ink-50 dark:bg-ink-900 text-ink-500'
           }`}
         >
@@ -40,14 +40,14 @@ export default function LancamentoRow({ lancamento, categoria, onStatusChange, o
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm md:text-base font-medium text-ink-900 dark:text-ink-50 flex items-center gap-1.5 min-w-0">
-            <span className="truncate">{lancamento.descricao}</span>
+            <span className="line-clamp-2 break-words">{lancamento.descricao}</span>
             {lancamento.origemRecorrenciaId && (
               <span title="Recorrente" className="text-clay-500 shrink-0">
                 <Repeat size={12} strokeWidth={2.5} />
               </span>
             )}
           </p>
-          <p className="text-xs md:text-sm text-ink-300">
+          <p className="line-clamp-2 break-words text-xs md:text-sm text-ink-500 dark:text-ink-100">
             {formatDateBR(lancamento.dataVencimento)}
             {categoria && ` · ${categoria.nome}`}
           </p>

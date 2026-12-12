@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Eye, EyeOff, Search, Settings, Sun, Moon } from 'lucide-react';
+import { Eye, EyeOff, Settings, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext.jsx';
 import { usePrivacy } from '../../contexts/PrivacyContext.jsx';
 
@@ -16,9 +16,6 @@ export default function Topbar({ title, icon: Icon }) {
         </h1>
       </div>
       <div className="flex items-center gap-3 md:gap-4">
-        <Link to="/buscar" aria-label="Busca global" className="flex items-center text-ledger-600 hover:text-ledger-700 dark:text-ledger-400">
-          <Search size={18} />
-        </Link>
         <button onClick={privacy.toggle} aria-label={privacy.enabled ? 'Mostrar valores' : 'Ocultar valores'} className="flex items-center text-ledger-600 hover:text-ledger-700 dark:text-ledger-400">
           {privacy.enabled ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>

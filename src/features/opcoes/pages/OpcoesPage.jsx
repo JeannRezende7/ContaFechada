@@ -1,21 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Landmark, Crown, ChevronRight, Download, Upload, UserX, HardDrive, LogIn, LogOut, MonitorDown, TriangleAlert } from 'lucide-react';
-import { useAuth } from '../../../contexts/AuthContext.jsx';
-import { useConfirm, useConfirmChoice } from '../../../contexts/ConfirmContext.jsx';
-import { usePremium } from '../../../contexts/PremiumContext.jsx';
-import { repositories } from '../../../repositories/index.js';
-import { exportUserData, deleteAllUserData, saveAndShareBackup } from '../services/dataPortabilityService.js';
-import { deleteAccount, signOutUser } from '../../../firebase/auth.js';
-import { clearDeviceData } from '../../../utils/deviceCache.js';
-import { track, EVENTS } from '../../../utils/analytics.js';
-import { getPwaInstallState, requestPwaInstall, subscribeToPwaInstall } from '../../../utils/pwaInstall.js';
-import Topbar from '../../../components/layout/Topbar.jsx';
 import {
-  exportLocalData,
-  importLocalData,
-  isNativeLocalDatabaseAvailable,
-} from '../../../db/localDatabase.js';
+  BookOpenCheck,
+  ChevronRight,
+  Download,
+  HardDrive,
+  Moon,
+  Settings,
+  Sun,
+  Tag,
+  Trash2,
+  TriangleAlert,
+  Upload,
+} from 'lucide-react';
+import { useConfirm, useConfirmChoice } from '../../../contexts/ConfirmContext.jsx';
+import { useTheme } from '../../../contexts/ThemeContext.jsx';
+import {
+  clearManualLocalData,
+  exportManualBackup,
+  importManualBackup,
+} from '../../../repositories/provider.js';
+import { saveAndShareBackup } from '../services/manualBackupFile.js';
+import Topbar from '../../../components/layout/Topbar.jsx';
 import FeedbackMessage from '../../../components/ui/FeedbackMessage.jsx';
 
 const LAST_BACKUP_KEY = 'contafechada:last-backup-info';
@@ -30,67 +36,27 @@ function formatFileSize(bytes = 0) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+function countRecords(backup) {
+  return Object.values(backup ?? {}).reduce(
+    (total, value) => total + (Array.isArray(value) ? value.length : 0),
+    0
+  );
+}
+
 export default function OpcoesPage() {
-  const { user, isLocalSession } = useAuth();
   const confirm = useConfirm();
   const confirmChoice = useConfirmChoice();
-  const { isPremium } = usePremium();
+  const { theme, toggleTheme } = useTheme();
   const [loading, setLoading] = useState(null);
-  const [activeTab, setActiveTab] = useState('geral');
-  const [gestorUsaMovimento, setGestorUsaMovimentoState] = useState(true);
-  const [installState, setInstallState] = useState(getPwaInstallState);
   const [lastBackup, setLastBackup] = useState(readBackupInfo);
   const [feedback, setFeedback] = useState(null);
   const importInputRef = useRef(null);
 
-  async function handleSignOut() {
-    if (isLocalSession) {
-      window.location.assign('/entrar');
-      return;
-    }
-    await signOutUser();
-  }
-
-  useEffect(() => {
-    if (!user) return;
-    repositories.gestor.getUsaMovimento(user.uid).then(setGestorUsaMovimentoState);
-  }, [user]);
-
-
-  useEffect(() => {
-    if (!isPremium) track(EVENTS.PREMIUM_CARD_VIEWED, { placement: 'opcoes' });
-  }, [isPremium]);
-
-  useEffect(() => subscribeToPwaInstall(setInstallState), []);
-
-  async function handleInstallApp() {
-    const result = await requestPwaInstall();
-    if (result.outcome !== 'unavailable') return;
-
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    await confirm(isIos
-      ? 'Para instalar no iPhone ou iPad, abra esta página no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.'
-      : 'O navegador ainda não liberou a instalação automática. Abra o menu do navegador e escolha “Instalar app” ou “Adicionar à tela inicial”. Se a opção não aparecer, atualize a página e tente novamente.');
-  }
-
-  async function handleToggleGestorUsaMovimento() {
-    const novoValor = !gestorUsaMovimento;
-    if (!novoValor) {
-      const limpar = await confirm(
-        'A partir de agora o Gestor Financeiro vai usar um controle separado, importado manualmente. Deseja limpar os lançamentos que ele já tiver importado antes?'
-      );
-      if (limpar) await repositories.gestor.removeAll(user.uid);
-    }
-    await repositories.gestor.setUsaMovimento(user.uid, novoValor);
-    setGestorUsaMovimentoState(novoValor);
-  }
-
-  // Fase 11: "Criar exportacao dos dados pessoais" (LGPD).
-  async function handleExportarDados() {
+  async function handleExportarBackup() {
     setLoading('exportar');
     setFeedback(null);
     try {
-      const data = isNativeLocalDatabaseAvailable() ? await exportLocalData() : await exportUserData(user.uid);
+      const data = await exportManualBackup();
       const date = new Date().toISOString().slice(0, 10);
       await saveAndShareBackup(`backup-conta-fechada-${date}.json`, data);
       const info = {
@@ -110,21 +76,22 @@ export default function OpcoesPage() {
     }
   }
 
-  async function handleImportarDados(event) {
+  async function handleImportarBackup(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+
     let backup;
     try {
       backup = JSON.parse(await file.text());
     } catch {
-      await confirm('Este arquivo não é um backup JSON válido do Conta Fechada. Nenhum dado foi alterado.');
+      await confirm('Este arquivo não é um backup válido do Conta Fechada. Nenhum dado foi alterado.');
       return;
     }
-    const visibleRecords = Object.values(backup).reduce((total, value) => total + (Array.isArray(value) ? value.length : 0), 0);
+
     const entries = Array.isArray(backup.lancamentos) ? backup.lancamentos.length : 0;
     const choice = await confirmChoice(
-      `Arquivo: ${file.name}\nTamanho: ${formatFileSize(file.size)}\nLançamentos: ${entries}\nTotal de registros: ${visibleRecords}\n\nA restauração substituirá os dados atuais deste aparelho.`,
+      `Arquivo: ${file.name}\nTamanho: ${formatFileSize(file.size)}\nContas e receitas: ${entries}\nTotal de registros: ${countRecords(backup)}\n\nA restauração substituirá os dados atuais deste aparelho.`,
       [
         { value: 'backup', label: 'Salvar backup atual e restaurar', tone: 'primary' },
         { value: 'restore', label: 'Restaurar sem novo backup', tone: 'danger' },
@@ -132,13 +99,17 @@ export default function OpcoesPage() {
       ]
     );
     if (!choice || choice === 'cancel') return;
-    if (choice === 'backup' && !await handleExportarDados()) return;
+    if (choice === 'backup' && !await handleExportarBackup()) return;
+
     setLoading('importar');
     setFeedback(null);
     try {
-      const result = await importLocalData(backup);
-      const total = result.summary.financialTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      await confirm(`${result.imported} registro(s) restaurado(s) e verificados. Total financeiro conferido: ${total}. O aplicativo será recarregado.`);
+      const result = await importManualBackup(backup);
+      const total = result.summary.financialTotal.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+      });
+      await confirm(`${result.imported} registro(s) restaurado(s) e conferidos. Total financeiro: ${total}. O aplicativo será recarregado.`);
       window.location.reload();
     } catch (error) {
       setFeedback({ message: `Não foi possível restaurar o backup: ${error.message}`, error: true });
@@ -146,196 +117,149 @@ export default function OpcoesPage() {
     }
   }
 
-
-  // Fase 11: "Criar fluxo de exclusao de conta". Apaga o Firestore primeiro
-  // e só então a conta do Firebase Auth — na ordem inversa, os dados
-  // ficariam órfãos, sem dono provável pelas Firestore Rules pra apagá-los.
-  async function handleExcluirConta() {
-    const confirmado = await confirm(
-      'Excluir sua conta e TODOS os seus dados (lançamentos, categorias, recorrências, metas, assinatura)? ' +
-        'Essa ação é permanente e não pode ser desfeita. Você pode ser pedido para entrar com o Google de novo, ' +
-        'para confirmar que é você.'
+  async function handleApagarDados() {
+    const choice = await confirmChoice(
+      'Apagar todas as contas, categorias e planejamentos deste aparelho?\n\nIsso não apaga arquivos de backup que você já salvou fora do aplicativo.',
+      [
+        { value: 'backup', label: 'Salvar backup e apagar', tone: 'primary' },
+        { value: 'delete', label: 'Apagar sem backup', tone: 'danger' },
+        { value: 'cancel', label: 'Cancelar', tone: 'neutral' },
+      ]
     );
-    if (!confirmado) return;
-
-    setLoading('conta');
+    if (!choice || choice === 'cancel') return;
+    if (choice === 'backup' && !await handleExportarBackup()) return;
+    setLoading('apagar');
     try {
-      const uid = user.uid;
-      await deleteAllUserData(uid);
-      await deleteAccount();
-      try {
-        await clearDeviceData(uid);
-      } catch (cacheError) {
-        await confirm(
-          `Sua conta foi excluída, mas o cache deste dispositivo não pôde ser limpo: ${cacheError.message}`
-        );
-      }
-      window.location.replace('/entrar');
-    } catch (err) {
+      await clearManualLocalData();
+      localStorage.removeItem(LAST_BACKUP_KEY);
+      window.location.assign('/');
+    } catch (error) {
+      setFeedback({ message: `Não foi possível apagar os dados: ${error.message}`, error: true });
       setLoading(null);
-      await confirm(`Não foi possível excluir a conta agora: ${err.message}`);
     }
   }
 
   return (
     <>
       <Topbar title="Opções" icon={Settings} />
-      <div className="p-4 md:p-8 max-w-2xl mx-auto flex flex-col gap-4">
-        <section className="bg-white dark:bg-ink-700 rounded-card shadow-card p-4 flex items-center gap-3">
-          {user?.photoURL ? (
-            <img
-              src={user.photoURL}
-              alt=""
-              className="w-11 h-11 rounded-full ring-2 ring-paper dark:ring-ink-900 shadow-card shrink-0"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <span className="w-11 h-11 rounded-full bg-ink-100 dark:bg-ink-900 flex items-center justify-center text-ink-500 dark:text-ink-100 text-base font-semibold shrink-0">
-              {user?.displayName?.[0]?.toUpperCase() ?? '?'}
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-ink-900 dark:text-ink-50 truncate">
-              {isLocalSession ? 'Modo gratuito local' : (user?.displayName || 'Minha conta')}
-            </p>
-            {user?.email && <p className="text-xs text-ink-300 truncate mt-0.5">{user.email}</p>}
-            {isLocalSession && <p className="mt-0.5 text-xs text-ink-300">Entre sem perder os dados deste aparelho.</p>}
-          </div>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="shrink-0 flex items-center gap-1.5 rounded-pill bg-ink-50 dark:bg-ink-900 text-ink-500 dark:text-ink-100 px-3.5 py-2 text-sm font-medium hover:bg-signal-50 hover:text-signal-500 transition-colors"
-          >
-            {isLocalSession ? <LogIn size={15} strokeWidth={2} /> : <LogOut size={15} strokeWidth={2} />}
-            {isLocalSession ? 'Fazer login' : 'Sair'}
-          </button>
-        </section>
-
-        {!isLocalSession && <div className="grid grid-cols-2 gap-1 rounded-pill bg-ink-50 p-1 dark:bg-ink-900">
-          <button type="button" onClick={() => setActiveTab('geral')} className={`rounded-pill py-2 text-sm font-medium ${activeTab === 'geral' ? 'bg-ledger-500 text-white shadow-card' : 'text-ink-500 dark:text-ink-100'}`}>Geral</button>
-          <button type="button" onClick={() => setActiveTab('avancado')} className={`rounded-pill py-2 text-sm font-medium ${activeTab === 'avancado' ? 'bg-ledger-500 text-white shadow-card' : 'text-ink-500 dark:text-ink-100'}`}>Avançado</button>
-        </div>}
-
-        {activeTab === 'geral' && <Link
-          to="/opcoes/meu-plano"
-          onClick={() => !isPremium && track(EVENTS.PREMIUM_CARD_CLICKED, { placement: 'opcoes' })}
-          className="bg-white dark:bg-ink-700 rounded-card shadow-card p-4 flex items-center justify-between gap-3 hover:shadow-card-hover hover:-translate-y-px transition-all"
-        >
-          <div className="min-w-0 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-full bg-gold-50 text-gold-700 flex items-center justify-center shrink-0">
-              <Crown size={15} strokeWidth={1.75} />
+      <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8">
+        <section className="ledger-card rounded-card bg-white p-4 dark:bg-ink-700">
+          <div className="flex items-start gap-3">
+            <span className="category-tab flex h-10 w-10 shrink-0 items-center justify-center bg-ledger-50 text-ledger-600">
+              <BookOpenCheck size={19} strokeWidth={1.75} />
             </span>
             <div>
-              <p className="text-sm font-medium text-ink-900 dark:text-ink-50">Meu Plano</p>
-              <p className="text-xs text-ink-300 mt-0.5">
-                {isPremium ? 'Anúncios removidos permanentemente' : 'Todas as funções liberadas · remova os anúncios'}
+              <h2 className="font-chapter text-lg font-semibold text-ink-900 dark:text-ink-50">Seu livro fica neste aparelho</h2>
+              <p className="mt-1 text-sm leading-relaxed text-ink-500 dark:text-ink-100">
+                Sem login e sem nuvem. Se trocar de celular ou desinstalar o app, restaure um arquivo de backup salvo por você.
               </p>
             </div>
           </div>
-          <ChevronRight size={16} className="text-ink-300 shrink-0" strokeWidth={2} />
-        </Link>}
+        </section>
 
-        {activeTab === 'geral' && isNativeLocalDatabaseAvailable() && <section className="overflow-hidden rounded-card bg-white shadow-card dark:bg-ink-700">
+        <section className="ledger-card overflow-hidden rounded-card bg-white dark:bg-ink-700">
           <div className="p-4 pb-0">
-          <div className="flex items-start gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ledger-50 text-ledger-600"><HardDrive size={15} /></span>
-            <div className="min-w-0"><h2 className="text-base font-medium">Backup dos seus dados</h2><p className="mt-0.5 text-xs text-ink-300">Salve uma cópia fora do celular para recuperar seus dados depois.</p>{lastBackup ? <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-ledger-600"><span>Último: {new Date(lastBackup.createdAt).toLocaleString('pt-BR')}</span><span>{formatFileSize(lastBackup.size)}</span><span>{lastBackup.entries} lançamento(s)</span></div> : <p className="mt-1 text-xs font-medium text-signal-500">Nenhum backup foi preparado neste aparelho.</p>}</div>
-          </div>
-          <div className="mt-3 flex items-start gap-2 rounded-card bg-gold-50 p-3 text-gold-900 dark:bg-ink-900 dark:text-gold-100">
-            <TriangleAlert size={15} className="mt-0.5 shrink-0 text-gold-700" />
-            <p className="text-xs leading-relaxed"><strong>Importante:</strong> escolha Drive, e-mail ou outro local seguro. Se o arquivo ficar apenas neste celular, ele poderá ser perdido.</p>
-          </div>
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ledger-50 text-ledger-600">
+                <HardDrive size={16} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-chapter text-lg font-semibold text-ink-900 dark:text-ink-50">Backup manual</h2>
+                <p className="mt-0.5 text-sm text-ink-500 dark:text-ink-100">Salve uma cópia fora do celular para recuperar seus dados depois.</p>
+                {lastBackup ? (
+                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-ledger-700 dark:text-ledger-400">
+                    <span>Último: {new Date(lastBackup.createdAt).toLocaleString('pt-BR')}</span>
+                    <span>{formatFileSize(lastBackup.size)}</span>
+                    <span>{lastBackup.entries} lançamento(s)</span>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs font-semibold text-signal-600 dark:text-signal-400">Nenhum backup foi preparado neste aparelho.</p>
+                )}
+              </div>
+            </div>
+            <div className="mt-3 flex items-start gap-2 rounded-card bg-gold-50 p-3 text-gold-900 dark:bg-ink-900 dark:text-gold-100">
+              <TriangleAlert size={15} className="mt-0.5 shrink-0 text-gold-700" />
+              <p className="text-xs leading-relaxed">
+                <strong>Importante:</strong> escolha Drive, e-mail ou outro local seguro. Se o arquivo ficar apenas neste celular, ele poderá ser perdido junto com o aparelho.
+              </p>
+            </div>
           </div>
           <div className="mt-4 grid grid-cols-2 divide-x divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900">
-            <button type="button" onClick={handleExportarDados} disabled={loading === 'exportar'} className="flex min-h-20 flex-col items-center justify-center gap-1.5 px-3 py-3 text-sm font-medium text-ledger-600 disabled:opacity-50">
+            <button
+              type="button"
+              onClick={handleExportarBackup}
+              disabled={loading === 'exportar'}
+              className="flex min-h-20 flex-col items-center justify-center gap-1.5 px-3 py-3 text-sm font-semibold text-ledger-700 disabled:opacity-50 dark:text-ledger-400"
+            >
               <Download size={19} />
-              {loading === 'exportar' ? 'Salvando…' : '1. Salvar backup'}
-              <span className="text-xs font-normal text-ink-300">Escolha onde guardar</span>
+              {loading === 'exportar' ? 'Salvando…' : 'Salvar backup'}
+              <span className="text-xs font-normal text-ink-500 dark:text-ink-100">Escolha onde guardar</span>
             </button>
-            <input ref={importInputRef} type="file" accept="application/json,.json" onChange={handleImportarDados} className="sr-only" />
-            <button type="button" onClick={() => importInputRef.current?.click()} disabled={loading === 'importar'} className="flex min-h-20 flex-col items-center justify-center gap-1.5 px-3 py-3 text-sm font-medium text-ink-500 dark:text-ink-100 disabled:opacity-50">
+            <input ref={importInputRef} type="file" accept="application/json,.json" onChange={handleImportarBackup} className="sr-only" />
+            <button
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+              disabled={loading === 'importar'}
+              className="flex min-h-20 flex-col items-center justify-center gap-1.5 px-3 py-3 text-sm font-semibold text-ink-700 disabled:opacity-50 dark:text-ink-50"
+            >
               <Upload size={19} />
-              {loading === 'importar' ? 'Restaurando…' : '2. Restaurar backup'}
-              <span className="text-xs font-normal text-ink-300">Substitui os dados atuais</span>
+              {loading === 'importar' ? 'Restaurando…' : 'Restaurar backup'}
+              <span className="text-xs font-normal text-ink-500 dark:text-ink-100">Substitui os dados atuais</span>
             </button>
           </div>
           <FeedbackMessage message={feedback?.message} error={feedback?.error} className="mx-4 mb-4" />
-        </section>}
+        </section>
 
-        {activeTab === 'geral' && installState.isBrowser && !installState.isInstalled && <div className="bg-white dark:bg-ink-700 rounded-card shadow-card p-4 flex items-center justify-between gap-3">
-          <div className="min-w-0 flex items-start gap-3">
-            <span className="w-8 h-8 rounded-full bg-ledger-50 text-ledger-600 flex items-center justify-center shrink-0 mt-0.5">
-              <MonitorDown size={15} strokeWidth={1.75} />
+        <section className="ledger-card overflow-hidden rounded-card bg-white dark:bg-ink-700">
+          <button type="button" onClick={toggleTheme} className="flex w-full items-center justify-between gap-3 p-4 text-left">
+            <span className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-50 text-ink-500 dark:bg-ink-900 dark:text-ink-100">
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-ink-900 dark:text-ink-50">Aparência</span>
+                <span className="block text-xs text-ink-500 dark:text-ink-100">{theme === 'dark' ? 'Tema escuro ativado' : 'Tema claro ativado'}</span>
+              </span>
             </span>
-            <div>
-              <p className="text-sm font-medium text-ink-900 dark:text-ink-50">Instalar Conta Fechada</p>
-              <p className="text-xs text-ink-300 mt-0.5">Use como aplicativo e acesse com mais facilidade pelo seu dispositivo.</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleInstallApp}
-            className="shrink-0 rounded-pill bg-ledger-500 px-3.5 py-2 text-sm font-medium text-white hover:bg-ledger-600 transition-colors"
-          >
-            Instalar
+            <span className="text-sm font-semibold text-ledger-700 dark:text-ledger-400">Trocar</span>
           </button>
-        </div>}
-        {activeTab === 'geral' && <div className="flex bg-white dark:bg-ink-700 rounded-card shadow-card p-4 items-center justify-between gap-3">
-          <div className="min-w-0 flex items-start gap-3">
-            <span className="w-8 h-8 rounded-full bg-ledger-50 text-ledger-600 flex items-center justify-center shrink-0 mt-0.5">
-              <Landmark size={15} strokeWidth={1.75} />
+          <Link to="/categorias" className="flex items-center justify-between gap-3 border-t border-ink-100 p-4 dark:border-ink-900">
+            <span className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ledger-50 text-ledger-600"><Tag size={16} /></span>
+              <span>
+                <span className="block text-sm font-semibold text-ink-900 dark:text-ink-50">Categorias</span>
+                <span className="block text-xs text-ink-500 dark:text-ink-100">Marcadores para organizar suas contas</span>
+              </span>
             </span>
+            <ChevronRight size={16} className="text-ink-300" />
+          </Link>
+        </section>
+
+        <section className="ledger-card rounded-card bg-white p-4 dark:bg-ink-700">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-medium text-ink-900 dark:text-ink-50">
-                Gestor Financeiro usa o Movimento automaticamente
-              </p>
-              <p className="text-xs text-ink-300 mt-0.5">
-                Quando desativado, você escolhe manualmente quais lançamentos entram no Gestor Financeiro (um controle separado).
-              </p>
+              <h2 className="text-sm font-semibold text-ink-900 dark:text-ink-50">Apagar dados deste aparelho</h2>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-500 dark:text-ink-100">Remove contas, categorias e planejamentos locais.</p>
             </div>
+            <button
+              type="button"
+              onClick={handleApagarDados}
+              disabled={loading === 'apagar'}
+              className="flex shrink-0 items-center gap-1.5 rounded-pill bg-signal-50 px-3.5 py-2 text-sm font-semibold text-signal-600 transition-colors hover:bg-signal-100 disabled:opacity-50 dark:bg-ink-900 dark:text-signal-400"
+            >
+              <Trash2 size={15} />
+              {loading === 'apagar' ? 'Apagando…' : 'Apagar'}
+            </button>
           </div>
-          <button
-            role="switch"
-            aria-checked={gestorUsaMovimento}
-            aria-label="Gestor Financeiro usa o Movimento automaticamente"
-            onClick={handleToggleGestorUsaMovimento}
-            className={`w-11 h-6 rounded-pill transition-colors shrink-0 relative ${
-              gestorUsaMovimento ? 'bg-ledger-500' : 'bg-ink-100 dark:bg-ink-900'
-            }`}
-          >
-            <span
-              className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                gestorUsaMovimento ? 'translate-x-5' : 'translate-x-0'
-              }`}
-            />
-          </button>
-        </div>}
+        </section>
 
-        {activeTab === 'avancado' && !isLocalSession && <>
-        <p className="px-1 pt-2 text-xs font-semibold uppercase text-ink-300">Conta</p>
-        <div className="rounded-card bg-white p-4 shadow-card dark:bg-ink-700 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-medium text-ink-900 dark:text-ink-50">Excluir minha conta</p>
-            <p className="text-xs text-ink-300 mt-0.5">Apaga permanentemente sua conta e todos os seus dados.</p>
-          </div>
-          <button
-            onClick={handleExcluirConta}
-            disabled={loading === 'conta'}
-            className="shrink-0 flex items-center gap-1.5 rounded-pill bg-signal-50 text-signal-500 px-3.5 py-2 text-sm font-medium hover:bg-signal-100 transition-colors disabled:opacity-50"
-          >
-            <UserX size={15} strokeWidth={2} />
-            {loading === 'conta' ? 'Excluindo...' : 'Excluir conta'}
-          </button>
-        </div>
-        </>}
-
-        <p className="text-center text-xs text-ink-300 mt-8">
-          Conta Fechada v{__APP_VERSION__} · desenvolvido por <span className="font-medium text-ink-500">LeliaLabs</span>
+        <p className="mt-4 text-center text-xs text-ink-500 dark:text-ink-100">
+          Conta Fechada v{__APP_VERSION__} · desenvolvido por <span className="font-semibold">LeliaLabs</span>
         </p>
-        <p className="text-center text-xs text-ink-300">
-          <Link to="/termos" className="underline hover:text-ink-500">Termos de Uso</Link>
+        <p className="text-center text-xs text-ink-500 dark:text-ink-100">
+          <Link to="/termos" className="underline hover:text-ledger-700">Termos de Uso</Link>
           {' · '}
-          <Link to="/privacidade" className="underline hover:text-ink-500">Política de Privacidade</Link>
+          <Link to="/privacidade" className="underline hover:text-ledger-700">Política de Privacidade</Link>
         </p>
       </div>
     </>

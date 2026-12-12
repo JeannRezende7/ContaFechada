@@ -5,9 +5,7 @@ import {
   ChevronRight,
   Clock,
   Flame,
-  Landmark,
   Pencil,
-  PieChart,
   PiggyBank,
   Sparkles,
   Target,
@@ -33,9 +31,9 @@ export function UpcomingBills({ items, categoriasById }) {
         <CalendarClock size={19} className="text-ledger-600" aria-hidden="true" />
       </div>
       {upcoming.length === 0 ? (
-        <div className="border-t border-ink-100 px-4 py-5 text-center dark:border-ink-900"><p className="text-sm font-medium text-ink-700 dark:text-ink-100">Nenhuma conta próxima.</p><Link to="/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-ledger-600">Criar lançamento</Link></div>
+        <div className="border-t border-ink-100 px-4 py-5 text-center dark:border-ink-900"><p className="text-sm font-medium text-ink-700 dark:text-ink-100">Nenhuma conta próxima.</p><Link to="/lancamentos" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-ledger-600">Anotar uma conta</Link></div>
       ) : (
-        <div className="divide-y divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900">{upcoming.map((item) => <div key={item.id} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-ink-900 dark:text-ink-50">{item.descricao || 'Sem descrição'}</p><p className="text-xs text-ink-300">{formatDateBR(item.dataVencimento)} · {categoriasById[item.categoriaId]?.nome || 'Sem categoria'}</p></div><span className="flex shrink-0 flex-col items-end gap-1.5"><span className="money text-sm font-semibold text-signal-500">{formatCurrency(item.valor)}</span><span className={`stamp stamp-static px-2 py-0.5 text-[10px] ${item.dataVencimento === today ? 'bg-pending-400/20 text-pending-500' : 'bg-ink-500/10 text-ink-500 dark:text-ink-100'}`}>{item.dataVencimento === today ? 'Vence hoje' : 'A pagar'}</span></span></div>)}</div>
+        <div className="divide-y divide-ink-100 border-t border-ink-100 dark:divide-ink-900 dark:border-ink-900">{upcoming.map((item) => <div key={item.id} className="flex min-h-16 items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="line-clamp-2 break-words text-sm font-medium text-ink-900 dark:text-ink-50">{item.descricao || 'Sem descrição'}</p><p className="text-xs text-ink-500 dark:text-ink-100">{formatDateBR(item.dataVencimento)} · {categoriasById[item.categoriaId]?.nome || 'Sem categoria'}</p></div><span className="flex shrink-0 flex-col items-end gap-1.5"><span className="money text-sm font-semibold text-signal-500">{formatCurrency(item.valor)}</span><span className={`stamp stamp-static stamp-compact px-1.5 py-1 ${item.dataVencimento === today ? 'bg-pending-400/25 text-pending-700 dark:text-pending-400' : 'bg-ink-500/10 text-ink-500 dark:text-ink-100'}`}>{item.dataVencimento === today ? 'Vence hoje' : 'A pagar'}</span></span></div>)}</div>
       )}
     </section>
   );
@@ -326,28 +324,12 @@ export function InsightsCard({ insights, locked = false, onUnlock }) {
 
 export function DashboardLinks() {
   return (
-    <>
-      <DashboardLink
-        to="/planejamento"
-        icon={CalendarRange}
-        tone="bg-ledger-50 text-ledger-600"
-        text="Defina limites por categoria e compare o planejado com seus gastos"
-      />
-      <DashboardLink
-        to="/resumo/relatorios"
-        icon={PieChart}
-        tone="bg-clay-50 text-clay-500"
-        text="Veja a distribuição de gastos por categoria e a evolução mês a mês"
-        className="mt-3"
-      />
-      <DashboardLink
-        to="/planejamento/gestor"
-        icon={Landmark}
-        tone="bg-ledger-50 text-ledger-600"
-        text="Veja quanto da sua renda está comprometida e o que está parcelado"
-        className="mt-3"
-      />
-    </>
+    <DashboardLink
+      to="/planejamento"
+      icon={CalendarRange}
+      tone="bg-ledger-50 text-ledger-600"
+      text="Defina limites por categoria e feche o capítulo do mês"
+    />
   );
 }
 

@@ -1,7 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { subscribeToAuthChanges } from '../firebase/auth.js';
 import { initializeRepositories } from '../repositories/provider.js';
-import { isLocalSessionActive, startLocalSession, endLocalSession } from '../utils/localSession.js';
 import {
   isNativeLocalDatabaseAvailable,
   recreateLocalDatabase,
@@ -9,79 +7,60 @@ import {
 } from '../db/localDatabase.js';
 
 const AuthContext = createContext(null);
+const LOCAL_USER = { uid: 'local', isLocal: true, displayName: 'Meu livro-caixa' };
 
+/**
+ * Compatibilidade de API para as telas existentes.
+ * No modo simples não há login: abrir o app inicializa o banco local e
+ * entra direto. O código Firebase antigo fica fora deste caminho.
+ */
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [localSession, setLocalSession] = useState(
-    () => isNativeLocalDatabaseAvailable() && isLocalSessionActive()
-  );
   const [initializationError, setInitializationError] = useState(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeToAuthChanges(async (firebaseUser) => {
-      try {
-        await initializeRepositories();
-        if (firebaseUser) {
-          endLocalSession();
-          setLocalSession(false);
-        }
-        setUser(firebaseUser);
-      } catch (error) {
-        setInitializationError(error);
-      } finally {
-        setLoading(false);
-      }
-    });
-    return unsubscribe;
+    let cancelled = false;
+    initializeRepositories()
+      .catch((error) => { if (!cancelled) setInitializationError(error); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
+
+  async function runRecovery(action) {
+    setLoading(true);
+    setInitializationError(null);
+    try {
+      await action();
+      await initializeRepositories({ force: true });
+    } catch (error) {
+      setInitializationError(error);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <AuthContext.Provider value={{
-      user: user ?? (localSession ? { uid: 'local', isLocal: true } : null),
-      firebaseUser: user,
-      isLocalSession: localSession,
+      user: LOCAL_USER,
+      firebaseUser: null,
+      isLocalSession: true,
       loading,
       initializationError,
-      async retryDatabase() {
-        setLoading(true);
-        setInitializationError(null);
-        try {
-          await retryLocalDatabase();
-          await initializeRepositories({ force: true });
-        } catch (error) {
-          setInitializationError(error);
-        } finally {
-          setLoading(false);
-        }
-      },
-      async recreateDatabase() {
-        setLoading(true);
-        setInitializationError(null);
-        try {
-          await recreateLocalDatabase();
-          await initializeRepositories({ force: true });
-        } catch (error) {
-          setInitializationError(error);
-        } finally {
-          setLoading(false);
-        }
-      },
-      startLocalMode() {
-        startLocalSession();
-        setLocalSession(true);
-      },
-      endLocalMode() {
-        endLocalSession();
-        setLocalSession(false);
-      },
+      retryDatabase: () => runRecovery(async () => {
+        if (isNativeLocalDatabaseAvailable()) await retryLocalDatabase();
+      }),
+      recreateDatabase: () => runRecovery(async () => {
+        if (isNativeLocalDatabaseAvailable()) await recreateLocalDatabase();
+        else localStorage.removeItem('contafechada:local-data:v1');
+      }),
+      startLocalMode() {},
+      endLocalMode() {},
     }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-/** Access the current Firebase user anywhere in the tree. */
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth deve ser usado dentro de <AuthProvider>');

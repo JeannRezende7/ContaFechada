@@ -4,48 +4,25 @@ import { useAuth } from '../../../contexts/AuthContext.jsx';
 import Topbar from '../../../components/layout/Topbar.jsx';
 import LoadingScreen from '../../../components/ui/LoadingScreen.jsx';
 import MonthNav from '../../../components/ui/MonthNav.jsx';
-import { clampDayToMonth, getCurrentMonthKey } from '../../../utils/monthKey.js';
+import { getCurrentMonthKey } from '../../../utils/monthKey.js';
 import { repositories } from '../../../repositories/index.js';
-import {
-  calcularOrcamentos,
-  calcularPendencias,
-  calcularPrevisao,
-} from '../utils/planejamento.js';
-import {
-  BudgetsSection,
-  ForecastSection,
-  PendingSection,
-  ClosingSection,
-  InstallmentSimulatorSection,
-} from '../components/PlanejamentoSections.jsx';
+import { calcularOrcamentos, calcularPrevisao } from '../utils/planejamento.js';
+import { BudgetsSection, ForecastSection, ClosingSection } from '../components/PlanejamentoSections.jsx';
 import { calcularFechamento } from '../utils/fechamento.js';
-import { compararParcelamentos } from '../utils/simuladorParcelamento.js';
-import { usePremium } from '../../../contexts/PremiumContext.jsx';
-import { FEATURES } from '../../../config/premium.js';
 import FeedbackMessage from '../../../components/ui/FeedbackMessage.jsx';
 
 const TABS = [
   { id: 'resumo', label: 'Resumo' },
-  { id: 'pendencias', label: 'Pendências' },
-  { id: 'ferramentas', label: 'Mais ferramentas' },
-];
-
-const TOOL_TABS = [
-  { id: 'orcamentos', label: 'Orçamentos' },
-  { id: 'fechamento', label: 'Fechamento' },
-  { id: 'simulador', label: 'Simulador' },
+  { id: 'limites', label: 'Limites' },
+  { id: 'fechamento', label: 'Fechar mês' },
 ];
 
 export default function PlanejamentoPage() {
   const { user } = useAuth();
   const uid = user?.uid;
-  const { canUse, guardFeature } = usePremium();
-  const advancedPlanning = canUse(FEATURES.PLANEJAMENTO_AVANCADO);
   const [monthKey, setMonthKey] = useState(getCurrentMonthKey());
   const [tab, setTab] = useState('resumo');
-  const [toolTab, setToolTab] = useState('orcamentos');
   const [lancamentos, setLancamentos] = useState([]);
-  const [recorrencias, setRecorrencias] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [planejamento, setPlanejamento] = useState({ saldoInicial: 0, orcamentos: {} });
   const [saldoInput, setSaldoInput] = useState('0');
@@ -56,9 +33,6 @@ export default function PlanejamentoPage() {
   const [saldoReal, setSaldoReal] = useState('');
   const [closingNotes, setClosingNotes] = useState('');
   const [carryPending, setCarryPending] = useState(false);
-  const [simulator, setSimulator] = useState({
-    descricao: '', valor: '', entrada: '0', parcelas: '6', diaVencimento: '10', categoriaId: '',
-  });
 
   useEffect(() => {
     if (!uid) return;
@@ -66,7 +40,7 @@ export default function PlanejamentoPage() {
     setLoading(true);
 
     Promise.all([
-      advancedPlanning ? repositories.lancamentos.listAll(uid) : repositories.lancamentos.listByMonth(uid, monthKey),
+      repositories.lancamentos.listAll(uid),
       repositories.recorrencias.list(uid),
       repositories.categorias.ensureDefaults(uid),
       repositories.planejamento.getMensal(uid, monthKey),
@@ -76,7 +50,6 @@ export default function PlanejamentoPage() {
       const finalItems = generated ? await repositories.lancamentos.listAll(uid) : allItems;
       if (cancelled) return;
       setLancamentos(finalItems);
-      setRecorrencias(recurrenceItems);
       setCategorias(categoryItems);
       setPlanejamento(monthlyPlan);
       setSaldoInput(String(monthlyPlan.saldoInicial));
@@ -91,7 +64,7 @@ export default function PlanejamentoPage() {
     return () => {
       cancelled = true;
     };
-  }, [uid, monthKey, advancedPlanning]);
+  }, [uid, monthKey]);
 
   const forecast = useMemo(
     () => calcularPrevisao(lancamentos, monthKey, planejamento.saldoInicial),
@@ -101,21 +74,10 @@ export default function PlanejamentoPage() {
     () => calcularOrcamentos(lancamentos, categorias, planejamento.orcamentos, monthKey),
     [lancamentos, categorias, planejamento.orcamentos, monthKey]
   );
-  const pending = useMemo(
-    () => calcularPendencias(lancamentos, recorrencias),
-    [lancamentos, recorrencias]
-  );
   const closingSummary = useMemo(
     () => calcularFechamento(lancamentos, monthKey, planejamento.saldoInicial),
     [lancamentos, monthKey, planejamento.saldoInicial]
   );
-  const scenarios = useMemo(() => compararParcelamentos({
-    ...simulator,
-    monthKey,
-    saldoInicial: planejamento.saldoInicial,
-    lancamentos,
-  }), [simulator, monthKey, planejamento.saldoInicial, lancamentos]);
-
   async function handleSaveSaldo() {
     setSaving('saldo');
     setFeedback(null);
@@ -162,47 +124,10 @@ export default function PlanejamentoPage() {
     }
   }
 
-  async function handleCreateSimulation() {
-    setSaving('simulador');
-    try {
-      const total = Number(simulator.valor);
-      const entry = Math.min(total, Math.max(0, Number(simulator.entrada) || 0));
-      const categoryId = simulator.categoriaId || null;
-      if (entry > 0) {
-        await repositories.lancamentos.create(uid, {
-          tipo: 'despesa',
-          descricao: `${simulator.descricao} (entrada)`,
-          valor: entry,
-          dataVencimento: `${monthKey}-01`,
-          dataPagamento: `${monthKey}-01`,
-          status: 'pago',
-          observacoes: 'Criado pelo simulador de parcelamento.',
-          categoriaId: categoryId,
-        });
-      }
-      if (total - entry > 0) {
-        const day = clampDayToMonth(monthKey, Number(simulator.diaVencimento) || 1);
-        await repositories.lancamentos.createParcelamento(uid, {
-          tipo: 'despesa',
-          descricao: simulator.descricao,
-          valorTotal: total - entry,
-          numParcelas: Math.max(1, Number(simulator.parcelas) || 1),
-          dataVencimento: `${monthKey}-${String(day).padStart(2, '0')}`,
-          categoriaId: categoryId,
-          observacoes: 'Criado pelo simulador de parcelamento.',
-        });
-      }
-      setLancamentos(await repositories.lancamentos.listAll(uid));
-      setSimulator((current) => ({ ...current, descricao: '', valor: '', entrada: '0' }));
-    } finally {
-      setSaving(null);
-    }
-  }
-
   if (loading) {
     return (
       <>
-        <Topbar title="Planejamento" icon={CalendarRange} />
+        <Topbar title="Planejar o mês" icon={CalendarRange} />
         <LoadingScreen />
       </>
     );
@@ -210,31 +135,25 @@ export default function PlanejamentoPage() {
 
   return (
     <>
-      <Topbar title="Planejamento" icon={CalendarRange} />
+      <Topbar title="Planejar o mês" icon={CalendarRange} />
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
         <MonthNav monthKey={monthKey} onChange={setMonthKey} />
         <FeedbackMessage message={feedback?.message} error={feedback?.error} className="mb-4" />
-        <div className="grid grid-cols-3 gap-2 mb-5">
+        <div className="mb-5 grid grid-cols-3 gap-1 rounded-pill bg-ink-50 p-1 dark:bg-ink-900" role="tablist" aria-label="Planejamento do mês">
           {TABS.map((item) => (
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === item.id}
               key={item.id}
-              onClick={() => {
-                if (item.id !== 'resumo' && !guardFeature(FEATURES.PLANEJAMENTO_AVANCADO)) return;
-                setTab(item.id);
-              }}
-              className={`rounded-xl px-2 py-2.5 text-sm font-medium transition-colors ${
+              onClick={() => setTab(item.id)}
+              className={`rounded-pill px-2 py-2.5 text-sm font-semibold transition-colors ${
                 tab === item.id
-                  ? 'bg-ledger-500 text-white'
-                  : 'bg-white dark:bg-ink-700 text-ink-500 shadow-card'
+                  ? 'bg-ledger-500 text-white shadow-card'
+                  : 'text-ink-500 hover:text-ledger-700 dark:text-ink-100'
               }`}
             >
               {item.label}
-              {item.id === 'pendencias' && pending.atrasadas.length > 0 && (
-                <span className="ml-1.5 rounded-pill bg-signal-500 px-1.5 py-0.5 text-[10px] text-white">
-                  {pending.atrasadas.length}
-                </span>
-              )}
             </button>
           ))}
         </div>
@@ -248,56 +167,22 @@ export default function PlanejamentoPage() {
             saving={saving === 'saldo'}
           />
         )}
-        {tab === 'pendencias' && <PendingSection pending={pending} />}
-        {tab === 'ferramentas' && (
-          <>
-            <div className="mb-4 rounded-card bg-white p-3 shadow-card dark:bg-ink-700">
-              <p className="mb-2 text-xs text-ink-300">Escolha somente quando precisar de uma ferramenta específica.</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {TOOL_TABS.map((item) => (
-                  <button
-                    type="button"
-                    key={item.id}
-                    onClick={() => setToolTab(item.id)}
-                    className={`rounded-xl px-2 py-2 text-xs font-medium ${
-                      toolTab === item.id
-                        ? 'bg-ledger-500 text-white shadow-card'
-                        : 'bg-ink-50 text-ink-500 dark:bg-ink-900'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {toolTab === 'orcamentos' && (
-              <BudgetsSection items={budgets} onSave={handleSaveBudget} savingCategory={saving} />
-            )}
-            {toolTab === 'fechamento' && (
-              <ClosingSection
-                summary={closingSummary}
-                saved={fechamento}
-                saldoReal={saldoReal}
-                onSaldoRealChange={setSaldoReal}
-                notes={closingNotes}
-                onNotesChange={setClosingNotes}
-                carryPending={carryPending}
-                onCarryPendingChange={setCarryPending}
-                onCloseMonth={handleCloseMonth}
-                saving={saving === 'fechamento'}
-              />
-            )}
-            {toolTab === 'simulador' && (
-              <InstallmentSimulatorSection
-                form={simulator}
-                onChange={(field, value) => setSimulator((current) => ({ ...current, [field]: value }))}
-                scenarios={scenarios}
-                categorias={categorias}
-                onCreate={handleCreateSimulation}
-                saving={saving === 'simulador'}
-              />
-            )}
-          </>
+        {tab === 'limites' && (
+          <BudgetsSection items={budgets} onSave={handleSaveBudget} savingCategory={saving} />
+        )}
+        {tab === 'fechamento' && (
+          <ClosingSection
+            summary={closingSummary}
+            saved={fechamento}
+            saldoReal={saldoReal}
+            onSaldoRealChange={setSaldoReal}
+            notes={closingNotes}
+            onNotesChange={setClosingNotes}
+            carryPending={carryPending}
+            onCarryPendingChange={setCarryPending}
+            onCloseMonth={handleCloseMonth}
+            saving={saving === 'fechamento'}
+          />
         )}
       </div>
     </>

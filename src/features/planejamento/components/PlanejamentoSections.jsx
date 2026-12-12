@@ -19,7 +19,7 @@ import FinancialTotalsGrid from '../../../components/ui/FinancialTotalsGrid.jsx'
 export function ForecastSection({ forecast, saldoInput, onSaldoInputChange, onSaveSaldo, saving }) {
   return (
     <section className="flex flex-col gap-3">
-      <div className="bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
+      <div className="ledger-card bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
         <div className="flex flex-col sm:flex-row sm:items-end gap-3">
           <label className="flex-1">
             <span className="block text-xs font-medium text-ink-300 mb-1">Saldo inicial do mês</span>
@@ -73,7 +73,7 @@ export function ForecastSection({ forecast, saldoInput, onSaldoInputChange, onSa
         </div>
       )}
 
-      <div className="bg-white dark:bg-ink-700 rounded-card shadow-card overflow-hidden">
+      <div className="ledger-card bg-white dark:bg-ink-700 rounded-card shadow-card overflow-hidden">
         <div className="px-4 py-3 border-b border-ink-100 dark:border-ink-900">
           <h3 className="text-sm font-medium text-ink-900 dark:text-ink-50">Linha do tempo</h3>
         </div>
@@ -130,7 +130,7 @@ export function ClosingSection({
           <ForecastCard label="Diferença" value={saved.diferenca} />
           <ForecastCard label="Pendências registradas" value={saved.pendenciasNoFechamento} currency={false} />
         </div>
-        {saved.observacoes && <p className="rounded-card bg-white p-4 text-sm text-ink-500 shadow-card dark:bg-ink-700">{saved.observacoes}</p>}
+        {saved.observacoes && <p className="ledger-card rounded-card bg-white p-4 text-sm text-ink-500 shadow-card dark:bg-ink-700">{saved.observacoes}</p>}
       </section>
     );
   }
@@ -144,7 +144,7 @@ export function ClosingSection({
         <ForecastCard label="Saldo calculado" value={summary.saldoCalculado} />
         <ForecastCard label="Diferença atual" value={actual - summary.saldoCalculado} />
       </div>
-      <div className="rounded-card bg-white p-4 shadow-card dark:bg-ink-700">
+      <div className="ledger-card rounded-card bg-white p-4 shadow-card dark:bg-ink-700">
         <p className={`mb-3 text-sm ${summary.pendentes.length ? 'text-signal-500' : 'text-ledger-600'}`}>
           {summary.pendentes.length} lançamento(s) ainda pendente(s) neste mês.
         </p>
@@ -168,7 +168,7 @@ export function ClosingSection({
 
 export function NotificationsSection({ enabled, hour, onHourChange, onToggle, saving, feedback, native }) {
   return (
-    <section className="rounded-card bg-white p-5 shadow-card dark:bg-ink-700">
+    <section className="ledger-card rounded-card bg-white p-5 shadow-card dark:bg-ink-700">
       <div className="flex items-start gap-3">
         <span className="rounded-full bg-ledger-50 p-2 text-ledger-600"><Bell size={18} /></span>
         <div className="flex-1">
@@ -193,7 +193,7 @@ export function NotificationsSection({ enabled, hour, onHourChange, onToggle, sa
 export function InstallmentSimulatorSection({ form, onChange, scenarios, categorias, onCreate, saving }) {
   return (
     <section className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 rounded-card bg-white p-4 shadow-card dark:bg-ink-700 sm:grid-cols-3">
+      <div className="ledger-card grid grid-cols-2 gap-3 rounded-card bg-white p-4 shadow-card dark:bg-ink-700 sm:grid-cols-3">
         <label className="text-xs text-ink-300">Descrição
           <input value={form.descricao} onChange={(e) => onChange('descricao', e.target.value)} className="mt-1 w-full rounded-xl border border-ink-100 px-3 py-2 text-sm dark:border-ink-700 dark:bg-ink-900" />
         </label>
@@ -236,7 +236,7 @@ export function InstallmentSimulatorSection({ form, onChange, scenarios, categor
 
 function ForecastCard({ label, value, currency = true }) {
   return (
-    <div className="bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
+    <div className="ledger-card bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
       <p className="text-xs text-ink-300">{label}</p>
       <p className={`money mt-1 text-lg font-semibold ${value < 0 ? 'text-signal-500' : 'text-ledger-600'}`}>
         {currency ? formatCurrency(value) : value}
@@ -247,7 +247,7 @@ function ForecastCard({ label, value, currency = true }) {
 
 export function BudgetsSection({ items, onSave, savingCategory }) {
   if (items.length === 0) {
-    return <div className="rounded-card bg-white p-6 text-center shadow-card dark:bg-ink-700"><p className="text-sm font-semibold text-ink-900 dark:text-ink-50">Nenhuma categoria de despesa</p><p className="mt-1 text-sm text-ink-300">Cadastre uma categoria para começar seu planejamento.</p><Link to="/categorias" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-ledger-500 px-4 text-sm font-semibold text-white">Cadastrar categoria</Link></div>;
+    return <div className="ledger-card rounded-card bg-white p-6 text-center shadow-card dark:bg-ink-700"><p className="text-sm font-semibold text-ink-900 dark:text-ink-50">Nenhuma categoria de despesa</p><p className="mt-1 text-sm text-ink-300">Cadastre uma categoria para começar seu planejamento.</p><Link to="/categorias" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-ledger-500 px-4 text-sm font-semibold text-white">Cadastrar categoria</Link></div>;
   }
 
   return (
@@ -281,7 +281,7 @@ function BudgetRow({ item, saving, onSave }) {
     'bg-ledger-500';
 
   return (
-    <div className="bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
+    <div className="ledger-card bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex justify-between gap-3">
@@ -356,7 +356,7 @@ export function PendingSection({ pending }) {
         <PendingGroup key={group.key} group={group} items={pending[group.key]} />
       ))}
       {pending.recorrenciasParaRevisar.length > 0 && (
-        <div className="bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
+        <div className="ledger-card bg-white dark:bg-ink-700 rounded-card shadow-card p-4">
           <div className="flex items-center gap-2">
             <span className="rounded-full bg-gold-50 p-2 text-gold-700"><CircleDollarSign size={16} /></span>
             <div>
@@ -378,7 +378,7 @@ function PendingGroup({ group, items }) {
   const Icon = group.icon;
 
   return (
-    <details className="bg-white dark:bg-ink-700 rounded-card shadow-card overflow-hidden" open={group.key === 'atrasadas'}>
+    <details className="ledger-card bg-white dark:bg-ink-700 rounded-card shadow-card overflow-hidden" open={group.key === 'atrasadas'}>
       <summary className="flex items-center gap-3 px-4 py-3 cursor-pointer list-none">
         <span className={`rounded-full p-2 ${group.tone}`}><Icon size={16} /></span>
         <span className="flex-1 text-sm font-medium text-ink-900 dark:text-ink-50">{group.title}</span>

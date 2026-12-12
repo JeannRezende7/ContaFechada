@@ -89,7 +89,7 @@ export default function RecorrenciaModal({ open, recorrencia, categorias = [], o
       <div className="fixed inset-0 bg-ink-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center z-30 px-0 sm:px-4">
         <form
           onSubmit={handleGeneratedUpdate}
-          className="app-modal-sheet overflow-y-auto bg-white dark:bg-ink-700 w-full sm:max-w-md rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop"
+          className="app-modal-sheet ledger-sheet overflow-y-auto bg-white dark:bg-ink-700 w-full sm:max-w-md rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop"
         >
           <h2 className="font-display text-base font-semibold text-ink-900 dark:text-ink-50 mb-1">
             Atualizar lançamentos gerados
@@ -132,7 +132,7 @@ export default function RecorrenciaModal({ open, recorrencia, categorias = [], o
     <div className="fixed inset-0 bg-ink-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center z-30 px-0 sm:px-4">
       <form
         onSubmit={handleSubmit}
-        className="app-modal-sheet overflow-y-auto bg-white dark:bg-ink-700 w-full sm:max-w-md rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop"
+        className="app-modal-sheet ledger-sheet overflow-y-auto bg-white dark:bg-ink-700 w-full sm:max-w-md rounded-t-card sm:rounded-card p-5 sm:p-6 shadow-pop"
       >
         <ModalHeader onBack={onClose} title="Editar recorrência" actionLabel="Salvar" actionType="submit" className="mb-1" />
         <p className="text-xs text-ink-300 mb-4">

@@ -1,110 +1,72 @@
-# Contas — SaaS de gestão financeira (anti-planilhas)
+# Conta Fechada — livro-caixa simples e local
 
-Scaffold do MVP: React + Vite + Firebase (Auth + Firestore) + Tailwind, mobile-first
-e adaptável para desktop/Windows. Segue a espec de escopo enviada, com foco na
-Fase 1 sugerida no documento: autenticação Google, roteamento por `/:tenantSlug`
-e painel de indicadores simples.
+Aplicativo de organização financeira pessoal com temática de livro-caixa:
+meses como capítulos, contas como linhas pautadas e status como carimbos
+(PAGO, VENCE HOJE, ATRASADO, A PAGAR, MÊS FECHADO).
+
+A versão atual é propositalmente simples, pensada para uso no Android:
+
+- **Sem login**: abrir o app cai direto no uso.
+- **Sem nuvem e sem sincronização**: os dados ficam neste aparelho
+  (SQLite no Android; armazenamento local do navegador na versão web).
+- **Backup manual por arquivo**: em **Opções**, salve uma cópia onde quiser
+  (Drive, e-mail, outro aparelho) e restaure quando precisar. A restauração
+  pede confirmação e oferece salvar um backup atual antes de substituir.
+- **Essencial visível**: Início, Contas, Planejar o mês, Categorias e Opções.
+- Primeiro uso com categorias simples e editáveis, sem dados fictícios.
 
 ## Stack
 
-- **React 18 + Vite** — front-end SPA
-- **React Router v6** — rotas, incluindo o slug dinâmico do tenant
-- **Firebase Auth** (Google OAuth) + **Firestore** — dados multitenant
-- **Tailwind CSS** — estilização, com tokens de design próprios (ver abaixo)
+- React 18 + Vite + Tailwind CSS
+- Capacitor para Android, com SQLite local
+- PWA/Netlify para a versão web local
 
 ## Como rodar
 
 ```bash
 npm install
-cp .env.example .env   # preencha com as credenciais do seu projeto Firebase
 npm run dev
 ```
 
-No Firebase Console: ative **Authentication > Google** como provedor, crie um
-banco **Firestore** e publique as regras de `firestore.rules` (Firestore >
-Regras, ou via `firebase deploy --only firestore:rules` se usar a CLI).
+Não é necessário configurar Firebase nem variáveis de ambiente para usar o
+app simplificado.
 
-## Arquitetura de dados (multitenant)
-
-Cada workspace é um documento em `/workspaces/{slug}`, com um mapa `members`
-(`{ uid: { role, email } }`). Todos os recursos do tenant — lançamentos,
-categorias, contas bancárias — vivem em subcoleções:
-
-```
-/workspaces/{slug}
-  name, slug, ownerId, members, createdAt
-  /lancamentos/{id}
-  /categorias/{id}       (ainda não implementado)
-  /contasBancarias/{id}  (ainda não implementado)
+```bash
+npm run lint
+npm test
+npm run build          # web
+npm run build:android  # bundle do Android (Vite)
 ```
 
-Isso garante isolamento de dados por workspace (REQ-02) tanto nas queries
-(`src/firebase/firestore.js` centraliza o acesso scoped por slug) quanto nas
-regras de segurança do Firestore.
+Alguns testes antigos de recursos ocultos ainda importam módulos Firebase;
+para rodar a suíte completa localmente, use variáveis `VITE_FIREBASE_*`
+fictícias apenas para inicialização dos testes.
 
-## Estrutura de pastas
+## Recursos ocultos
 
-```
-src/
-  firebase/       config, auth e helpers genéricos de Firestore
-  contexts/       AuthContext (usuário logado) e TenantContext (workspace atual)
-  routes/         árvore de rotas e guarda de rota protegida
-  layouts/        AuthLayout (telas de login/onboarding) e WorkspaceLayout
-                  (sidebar no desktop, bottom nav no mobile)
-  components/
-    layout/       Sidebar, BottomNav, Topbar
-    ui/           componentes de UI genéricos (ComingSoonPage, etc.)
-  features/       um módulo por domínio, cada um com pages/components/services
-    auth/
-    onboarding/   criação de workspace e geração de slug único
-    dashboard/    painel de indicadores (REQ-05, fase 1)
-    lancamentos/  CRUD de contas a pagar/receber (núcleo do MVP)
-    categorias/         stub — fase 2
-    contas-bancarias/   stub — fase 2
-    relatorios/         stub — fase 2
-    settings/           stub — fase 2
-  utils/          slugify, formatCurrency
-  constants/      roles.js (papéis e permissões — REQ-06)
-```
+O código antigo não foi apagado em massa. Login Google, backup em nuvem,
+sincronização, Premium/paywall, anúncios, admin, gestor, metas, valor livre,
+relatórios avançados, busca global, importação de extrato/fatura/print, ações
+em massa, regras automáticas, simulador de compra e diagnósticos saíram das
+rotas e da navegação. A lista e o caminho de reativação estão documentados em
+`src/config/simpleApp.js`.
 
-Cada feature segue a mesma convenção: `pages/` (telas), `components/` (UI
-local à feature) e `services/` (acesso a dados). Isso deixa claro onde entra
-cada novo recurso das fases seguintes sem misturar responsabilidades.
+Reativar um recurso exige restaurar rota/navegação e revisar Auth, Premium e
+Sync correspondentes — não basta mudar uma flag.
 
-## Sistema de papéis (REQ-06)
+## Backup e dados existentes
 
-`src/constants/roles.js` define `admin`, `operador` e `visualizador`, com uma
-tabela central de permissões (`can(role, action)`). O mesmo modelo é replicado
-em `firestore.rules`, que é a fronteira de segurança real — os checks no
-cliente são só para adaptar a UI (ex: esconder o botão de excluir).
+- Android: exportação/restauração usa o snapshot local existente, com
+  conferência de integridade antes e depois da importação.
+- Web: o mesmo formato de arquivo é salvo no armazenamento local do navegador.
+- Bancos locais existentes continuam abrindo; a simplificação não remove
+  migrações nem apaga dados de quem já usa.
+- Antes de desinstalar ou trocar de aparelho, salve um backup fora do celular.
+  Sem o arquivo, dados somente locais podem não ser recuperados.
 
-## Identidade visual
+## Lançamento
 
-- **Cores**: `ink` (azul-marinho profundo, texto e superfícies escuras),
-  `paper` (branco frio, não creme), `ledger` (verde para saldo positivo/pago),
-  `signal` (vermelho para atraso/negativo), `pending` (âmbar para agendado).
-- **Tema livro-caixa**: papel pautado, meses como capítulos com fita
-  marcadora, lançamentos como linhas do livro com pontilhado até o valor,
-  categorias como abas de fichário e status como carimbos levemente tortos
-  (PAGO, VENCE HOJE, ATRASADO, A PAGAR, MÊS FECHADO). As classes do tema
-  (`ledger-shell`, `ledger-card`, `stamp`, `category-tab`, `chapter-label`)
-  vivem em `src/index.css`; o tema entra nos detalhes, sem mudar alvos de
-  toque, navegação ou leitura — inclusive no modo escuro.
-- **Tipografia**: Fraunces nos títulos de capítulo, Space Grotesk/Inter no
-  corpo e **IBM Plex Mono** em todo valor monetário — a classe utilitária
-  `.money` (em `src/index.css`) aplica algarismos tabulares, para os valores
-  alinharem como em um livro-caixa real, com o saldo final em sublinhado
-  duplo de contabilidade.
-
-## O que falta para o MVP completo (conforme a seção "Fases" da espec)
-
-- [ ] Convite de membros por e-mail (settings)
-- [ ] Categorias/subcategorias e contas bancárias (CRUD real, hoje são stubs)
-- [ ] Contas recorrentes/parceladas
-- [ ] Extração de boletos/Pix
-- [ ] Gráficos de fluxo de caixa e distribuição de gastos (Recharts já está
-      instalado como dependência, pronto para uso)
-- [ ] Anexo de comprovantes (upload)
-- [ ] Histórico de auditoria (logs)
-- [ ] Seletor de workspace para usuários com múltiplos tenants (hoje o login
-      entra direto no primeiro workspace encontrado)
+O APK/AAB de publicação deve ser gerado na máquina que guarda a chave de
+assinatura, atualizando também o download web se ele continuar sendo usado.
+Não gere uma nova chave para uma atualização: isso impede instalar por cima
+da versão anterior preservando os dados.

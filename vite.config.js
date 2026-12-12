@@ -36,9 +36,9 @@ export default defineConfig(({ mode }) => ({
         skipWaiting: true,
       },
       manifest: {
-        name: 'Conta Fechada: Gestor Pessoal',
+        name: 'Conta Fechada',
         short_name: 'Conta Fechada',
-        description: 'Sua planilha financeira mensal, mês a mês',
+        description: 'Livro-caixa simples e local, sem login e com backup manual',
         lang: 'pt-BR',
         theme_color: '#0F172A',
         background_color: '#F8FAFC',
