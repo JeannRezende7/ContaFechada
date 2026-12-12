@@ -1,5 +1,5 @@
 /**
- * Modo de lançamento simplificado do Conta Fechada.
+ * Modo de lançamento simplificado do Livro de Contas.
  *
  * O produto visível é local: sem login, sem sincronização e sem backup em
  * nuvem. O código antigo de Firebase, Premium, anúncios e recursos avançados

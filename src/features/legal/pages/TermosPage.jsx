@@ -19,7 +19,7 @@ export default function TermosPage() {
         <div className="flex items-center gap-2.5 mb-6">
           <BrandIcon size={36} className="w-9 h-9 shrink-0" />
           <h1 className="font-display text-xl md:text-2xl font-semibold text-ink-900 dark:text-ink-50">
-            Termos de Uso — Conta Fechada
+            Termos de Uso — Livro de Contas
           </h1>
         </div>
 
@@ -29,9 +29,9 @@ export default function TermosPage() {
           </p>
 
           <section>
-            <h2 className="font-display text-base font-semibold text-ink-900 dark:text-ink-50 mb-1.5">1. O que é o Conta Fechada</h2>
+            <h2 className="font-display text-base font-semibold text-ink-900 dark:text-ink-50 mb-1.5">1. O que é o Livro de Contas</h2>
             <p>
-              O Conta Fechada é um aplicativo simples de organização financeira pessoal. Ele permite anotar contas
+              O Livro de Contas é um aplicativo simples de organização financeira pessoal. Ele permite anotar contas
               e receitas, marcar pagamentos, organizar categorias, planejar limites do mês e fechar o capítulo mensal.
               É uma ferramenta de apoio e não presta serviços bancários, contábeis, de investimento ou consultoria financeira.
             </p>
@@ -57,7 +57,7 @@ export default function TermosPage() {
           <section>
             <h2 className="font-display text-base font-semibold text-ink-900 dark:text-ink-50 mb-1.5">4. Uso aceitável</h2>
             <p>
-              Você não deve usar o Conta Fechada para fins ilegais, tentar acessar dados de terceiros, explorar falhas,
+              Você não deve usar o Livro de Contas para fins ilegais, tentar acessar dados de terceiros, explorar falhas,
               distribuir versões modificadas como se fossem oficiais ou interferir no funcionamento e na segurança do aplicativo.
             </p>
           </section>
@@ -83,7 +83,7 @@ export default function TermosPage() {
           <section>
             <h2 className="font-display text-base font-semibold text-ink-900 dark:text-ink-50 mb-1.5">7. Propriedade intelectual</h2>
             <p>
-              A marca, a identidade visual, os textos e o software do Conta Fechada são protegidos pela legislação
+              A marca, a identidade visual, os textos e o software do Livro de Contas são protegidos pela legislação
               aplicável. Estes termos concedem apenas uma licença pessoal, limitada, não exclusiva e revogável para
               utilizar o aplicativo conforme suas funcionalidades.
             </p>

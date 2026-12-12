@@ -1,4 +1,4 @@
-MELHORIAS DE FUNCIONALIDADES — CONTA FECHADA
+MELHORIAS DE FUNCIONALIDADES — LIVRO DE CONTAS
 ============================================
 
 Documento criado em 28/07/2026.
@@ -22,7 +22,7 @@ Funcionalidades:
 - Comparação entre saldo realizado e saldo previsto.
 
 Essa funcionalidade aproveita lançamentos, recorrências e parcelamentos que já
-existem e reforça diretamente a proposta do Conta Fechada.
+existem e reforça diretamente a proposta do Livro de Contas.
 
 
 2. PRIORIDADE ALTA — ORÇAMENTO POR CATEGORIA [CONCLUÍDO EM 28/07/2026]
@@ -245,7 +245,7 @@ Começar pela previsão de saldo porque:
 - aproveita a estrutura atual de lançamentos, recorrências e parcelamentos;
 - entrega valor sem exigir uma grande mudança no modelo de dados;
 - ajuda o usuário a tomar decisões antes de o saldo ficar negativo;
-- diferencia o Conta Fechada de um simples registrador de despesas;
+- diferencia o Livro de Contas de um simples registrador de despesas;
 - cria uma base reutilizável para notificações, orçamento e simulador de
   parcelamentos.
 

@@ -12,7 +12,7 @@ export function downloadDiagnosticsReport(report) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `conta-fechada-diagnostico-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `livro-de-contas-diagnostico-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(link);
   link.click();
   link.remove();

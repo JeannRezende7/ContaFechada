@@ -38,7 +38,7 @@ describe('subscriptionCache', () => {
     expect(readSubscriptionCache('u2')).toMatchObject({ plan: 'free' });
   });
 
-  it('can remove every Conta Fechada subscription cache without touching unrelated storage', () => {
+  it('can remove every Livro de Contas subscription cache without touching unrelated storage', () => {
     localStorage.setItem('unrelated', 'keep');
     writeSubscriptionCache('u1', { plan: 'premium' });
     writeSubscriptionCache('u2', { plan: 'free' });

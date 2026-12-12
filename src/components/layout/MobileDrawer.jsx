@@ -37,7 +37,7 @@ export default function MobileDrawer({ open, onClose }) {
       >
         <div className="mb-6 flex items-center gap-2.5 px-1.5">
           <BrandIcon size={34} className="h-8 w-8 shrink-0" />
-          <span className="font-display text-lg font-semibold">Conta Fechada</span>
+          <span className="font-display text-lg font-semibold">Livro de Contas</span>
           <button type="button" onClick={onClose} aria-label="Fechar menu" tabIndex={open ? 0 : -1} className="ml-auto flex h-9 w-9 items-center justify-center rounded-full text-ink-300 transition-colors hover:bg-ink-700 hover:text-white"><X size={19} /></button>
         </div>
 

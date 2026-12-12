@@ -95,7 +95,7 @@ export const PLAN_DETAILS = {
 export const PLAN_COMPARISON = [
   { label: 'Sem anúncios', premium: 'Use o aplicativo sem interrupções para sempre.' },
   { label: 'Compra única', premium: 'Sem mensalidade e sem renovação.' },
-  { label: 'Apoie o Conta Fechada', premium: 'Ajude a manter e melhorar o aplicativo.' },
+  { label: 'Apoie o Livro de Contas', premium: 'Ajude a manter e melhorar o aplicativo.' },
 ];
 
 /** Preços propostos — validar antes do lançamento (docs/ROADMAP_MONETIZACAO.txt, secao 1). */

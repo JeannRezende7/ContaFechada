@@ -12,7 +12,7 @@ export default function ExclusaoContaPage() {
 
         <div className="mb-6 flex items-center gap-2.5">
           <BrandIcon size={36} className="h-9 w-9 shrink-0" />
-          <h1 className="font-display text-xl font-semibold text-ink-900 dark:text-ink-50 md:text-2xl">Exclusão de conta — Conta Fechada</h1>
+          <h1 className="font-display text-xl font-semibold text-ink-900 dark:text-ink-50 md:text-2xl">Exclusão de conta — Livro de Contas</h1>
         </div>
 
         <div className="flex flex-col gap-5 text-sm leading-relaxed text-ink-700 dark:text-ink-100">
@@ -21,7 +21,7 @@ export default function ExclusaoContaPage() {
           <section className="rounded-card bg-white p-5 shadow-card dark:bg-ink-700">
             <div className="mb-2 flex items-center gap-2"><Smartphone size={17} className="text-ledger-500" /><h2 className="font-display font-semibold">Excluir pelo aplicativo</h2></div>
             <ol className="list-decimal space-y-1 pl-5">
-              <li>Abra o Conta Fechada e entre na conta que deseja excluir.</li>
+              <li>Abra o Livro de Contas e entre na conta que deseja excluir.</li>
               <li>Acesse <strong>Opções</strong> e depois <strong>Avançado</strong>.</li>
               <li>Em <strong>Zona de perigo</strong>, toque em <strong>Excluir conta</strong>.</li>
               <li>Leia o aviso e confirme a exclusão.</li>
@@ -30,7 +30,7 @@ export default function ExclusaoContaPage() {
 
           <section>
             <h2 className="mb-1.5 font-display text-base font-semibold text-ink-900 dark:text-ink-50">O que é excluído</h2>
-            <p>A conta de autenticação, os dados privados ligados à conta e eventuais registros financeiros antigos mantidos nos serviços do Conta Fechada são excluídos. Os dados locais deste aparelho também são apagados pelo fluxo de exclusão.</p>
+            <p>A conta de autenticação, os dados privados ligados à conta e eventuais registros financeiros antigos mantidos nos serviços do Livro de Contas são excluídos. Os dados locais deste aparelho também são apagados pelo fluxo de exclusão.</p>
           </section>
 
           <section>

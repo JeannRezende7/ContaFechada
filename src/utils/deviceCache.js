@@ -24,7 +24,7 @@ export async function clearDeviceData(uid) {
     await clearIndexedDbPersistence(db);
   } catch (error) {
     if (error?.code === 'failed-precondition' || error?.code === 'firestore/failed-precondition') {
-      throw new Error('Feche as outras abas do Conta Fechada e tente novamente.');
+      throw new Error('Feche as outras abas do Livro de Contas e tente novamente.');
     }
     throw error;
   }

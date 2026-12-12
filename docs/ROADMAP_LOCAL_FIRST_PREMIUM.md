@@ -8,7 +8,7 @@
 
 ## Objetivo
 
-Transformar o Conta Fechada em um produto com dois modos claros:
+Transformar o Livro de Contas em um produto com dois modos claros:
 
 - **Android gratuito:** funciona sem conta e mantém os dados somente no aparelho.
 - **Android Premium:** ativa conta, backup e sincronização pelo Firebase.

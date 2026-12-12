@@ -12,7 +12,7 @@ export default function MeuPlanoPage() {
       <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4 md:p-8">
         <div className="rounded-card bg-white p-5 shadow-card dark:bg-ink-700">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <p className="font-display text-lg font-semibold text-ink-900 dark:text-ink-50">{hasProAccess ? 'Conta Fechada sem anúncios' : 'Conta Fechada gratuito'}</p>
+            <p className="font-display text-lg font-semibold text-ink-900 dark:text-ink-50">{hasProAccess ? 'Livro de Contas sem anúncios' : 'Livro de Contas gratuito'}</p>
             {hasProAccess && <span className="flex items-center gap-1 rounded-pill bg-gold-50 px-2.5 py-1 text-xs font-semibold text-gold-700"><Crown size={12} /> Sem anúncios</span>}
           </div>
           <p className="text-sm text-ink-500">{hasProAccess ? 'Anúncios removidos permanentemente.' : 'Todas as funções estão liberadas; a compra remove os anúncios.'}</p>

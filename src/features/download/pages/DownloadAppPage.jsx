@@ -8,14 +8,14 @@ export default function DownloadAppPage() {
       <div className="mx-auto w-full max-w-md">
         <section className="ledger-card rounded-card bg-white p-6 text-center shadow-pop dark:bg-ink-700 sm:p-8">
           <BrandIcon size={56} className="mx-auto h-16 w-16" />
-          <p className="mt-4 font-display text-2xl font-bold">Conta Fechada</p>
+          <p className="mt-4 font-display text-2xl font-bold">Livro de Contas</p>
           <p className="mt-2 text-sm leading-relaxed text-ink-500 dark:text-ink-100">
-            Um livro-caixa simples no celular: sem login, sem nuvem e com backup manual por arquivo.
+            Um gestor financeiro em livro-caixa simples no celular: sem login, sem nuvem e com backup manual por arquivo.
           </p>
 
           <a
             href={`/conta-fechada-${__APP_VERSION__}.apk`}
-            download={`Conta-Fechada-${__APP_VERSION__}.apk`}
+            download={`Livro-de-Contas-${__APP_VERSION__}.apk`}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-pill bg-ledger-500 px-5 py-3 text-sm font-semibold text-white shadow-card transition hover:bg-ledger-600 hover:shadow-card-hover"
           >
             <Download size={18} /> Baixar aplicativo Android

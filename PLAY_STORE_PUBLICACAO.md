@@ -1,11 +1,11 @@
-# Material da Google Play - Conta Fechada: Gestor Pessoal
+# Material da Google Play - Livro de Contas
 
 Ultima revisao: 18/08/2026
 
 ## Identidade
 
-- Nome: **Conta Fechada: Gestor Pessoal**
-- Nome curto no aparelho: **Conta Fechada**
+- Nome: **Livro de Contas**
+- Nome curto no aparelho: **Livro de Contas**
 - Pacote: `com.contafechada.app`
 - Categoria sugerida: Financas
 - Modelo: todas as funcoes locais gratuitas com anuncios; compra unica para remover anuncios
@@ -13,11 +13,11 @@ Ultima revisao: 18/08/2026
 
 ## Descricao curta
 
-Controle gastos, receitas e planejamento financeiro direto no seu celular.
+Gestor financeiro simples: controle gastos, receitas e o planejamento do mês.
 
 ## Descricao completa
 
-O Conta Fechada e um gestor financeiro pessoal para acompanhar receitas,
+O Livro de Contas e um gestor financeiro pessoal para acompanhar receitas,
 despesas e compromissos do mes com clareza.
 
 Registre lancamentos, organize categorias e recorrencias, acompanhe o saldo e
@@ -33,7 +33,7 @@ Todas as funcoes locais estao liberadas gratuitamente, incluindo:
 - exportacao e restauracao manual por arquivo.
 
 Por R$ 19,90 em uma unica compra, voce remove os anuncios permanentemente e
-apoia a continuidade do Conta Fechada. O preco final valido e sempre o exibido
+apoia a continuidade do Livro de Contas. O preco final valido e sempre o exibido
 pela Google Play antes da confirmacao.
 
 Antes de desinstalar ou trocar de celular, exporte um backup em Opcoes. O backup
@@ -117,6 +117,6 @@ Para cada captura:
 
 ## Notas sugeridas da primeira versao
 
-Primeira versao publica do Conta Fechada: Gestor Pessoal. Controle receitas e
+Primeira versao publica do Livro de Contas, gestor financeiro simples e local. Controle receitas e
 despesas, organize recorrencias, acompanhe o resumo mensal e planeje seu valor
 livre. Todas as funcoes locais sao gratuitas; uma compra unica remove os anuncios.

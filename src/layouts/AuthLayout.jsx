@@ -8,7 +8,7 @@ export default function AuthLayout() {
         <div className="mb-8 flex flex-col items-center text-center">
           <BrandIcon size={56} className="w-14 h-14 shadow-pop mb-4" />
           <span className="font-chapter text-3xl font-semibold text-paper tracking-tight">
-            Conta Fechada
+            Livro de Contas
           </span>
           <p className="text-ink-100 text-sm mt-1.5">Seu livro-caixa mensal, capítulo a capítulo</p>
         </div>

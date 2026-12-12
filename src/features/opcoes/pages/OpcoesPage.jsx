@@ -58,7 +58,7 @@ export default function OpcoesPage() {
     try {
       const data = await exportManualBackup();
       const date = new Date().toISOString().slice(0, 10);
-      await saveAndShareBackup(`backup-conta-fechada-${date}.json`, data);
+      await saveAndShareBackup(`backup-livro-de-contas-${date}.json`, data);
       const info = {
         createdAt: new Date().toISOString(),
         size: new Blob([JSON.stringify(data)]).size,
@@ -85,7 +85,7 @@ export default function OpcoesPage() {
     try {
       backup = JSON.parse(await file.text());
     } catch {
-      await confirm('Este arquivo não é um backup válido do Conta Fechada. Nenhum dado foi alterado.');
+      await confirm('Este arquivo não é um backup válido do Livro de Contas. Nenhum dado foi alterado.');
       return;
     }
 
@@ -254,7 +254,7 @@ export default function OpcoesPage() {
         </section>
 
         <p className="mt-4 text-center text-xs text-ink-500 dark:text-ink-100">
-          Conta Fechada v{__APP_VERSION__} · desenvolvido por <span className="font-semibold">LeliaLabs</span>
+          Livro de Contas v{__APP_VERSION__} · desenvolvido por <span className="font-semibold">LeliaLabs</span>
         </p>
         <p className="text-center text-xs text-ink-500 dark:text-ink-100">
           <Link to="/termos" className="underline hover:text-ledger-700">Termos de Uso</Link>

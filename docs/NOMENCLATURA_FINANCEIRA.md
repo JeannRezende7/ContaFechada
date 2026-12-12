@@ -1,6 +1,6 @@
 # Nomenclatura financeira
 
-Termos oficiais usados nas telas ativas do Conta Fechada:
+Termos oficiais usados nas telas ativas do Livro de Contas:
 
 - **Receitas do mês:** soma dos lançamentos de receita no mês.
 - **Despesas do mês:** soma dos lançamentos de despesa no mês.

@@ -1,4 +1,4 @@
-# Roadmap de Publicacao - Conta Fechada: Gestor Pessoal
+# Roadmap de Publicacao - Livro de Contas
 
 Ultima revisao: 18/08/2026
 
@@ -9,7 +9,7 @@ Ultima revisao: 18/08/2026
 - [x] Corrigir as falhas encontradas na verificacao automatizada.
 - [x] Registrar evidencias reais das validacoes neste roadmap.
 - [x] Revisar textos comerciais e remover da interface promessas de mensalidade, teste gratis e nuvem indisponivel.
-- [x] Padronizar **Pro vitalicio**, **pagamento unico** e **Conta Fechada: Gestor Pessoal**.
+- [x] Padronizar **Pro vitalicio**, **pagamento unico** e **Livro de Contas**.
 - [x] Implementar compra unica, estados da compra e restauracao.
 - [x] Adaptar a validacao da compra unica no servidor e cobri-la com testes.
 - [x] Ampliar protecoes e testes de backup, recuperacao, migracao e duplicidade.
@@ -44,7 +44,7 @@ duplicar dados financeiros bloqueiam a publicacao.
 
 ## Marco 1 - Fechar o produto da primeira versao
 
-- [x] Definir o nome: **Conta Fechada: Gestor Pessoal**.
+- [x] Definir o nome: **Livro de Contas**.
 - [x] Definir modelo gratuito: dados locais ilimitados com anuncios.
 - [x] Definir modelo Pro: pagamento unico de R$ 39,90.
 - [x] Definir os diferenciais exibidos na tela do Pro.

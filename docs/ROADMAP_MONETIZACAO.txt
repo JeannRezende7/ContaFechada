@@ -1,9 +1,9 @@
-ROADMAP DE MONETIZACAO — CONTA FECHADA
+ROADMAP DE MONETIZACAO — LIVRO DE CONTAS
 Versao inicial: 18/07/2026
 
 OBJETIVO
 
-Transformar o Conta Fechada em um produto Web + Android com plano Gratuito e
+Transformar o Livro de Contas em um produto Web + Android com plano Gratuito e
 plano Premium, mantendo uma unica conta e o mesmo acesso nas duas plataformas.
 A cobranca somente sera ativada depois que limites, seguranca, restauracao de
 compra e administracao das assinaturas estiverem testados.

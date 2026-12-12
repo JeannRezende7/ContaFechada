@@ -1,4 +1,4 @@
-# Conta Fechada — livro-caixa simples e local
+# Livro de Contas — gestor financeiro em livro-caixa simples e local
 
 Aplicativo de organização financeira pessoal com temática de livro-caixa:
 meses como capítulos, contas como linhas pautadas e status como carimbos

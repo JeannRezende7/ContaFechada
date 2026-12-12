@@ -35,7 +35,7 @@ export async function saveAndShareBackup(filename, data) {
       recursive: true,
     });
     await Share.share({
-      title: 'Salvar backup do Conta Fechada',
+      title: 'Salvar backup do Livro de Contas',
       text: 'Guarde este arquivo fora do aplicativo para poder restaurar seus dados no futuro.',
       files: [saved.uri],
       dialogTitle: 'Salvar backup em outro local',
@@ -46,7 +46,7 @@ export async function saveAndShareBackup(filename, data) {
   const file = new File([contents], filename, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     await navigator.share({
-      title: 'Salvar backup do Conta Fechada',
+      title: 'Salvar backup do Livro de Contas',
       text: 'Guarde este arquivo em um local seguro.',
       files: [file],
     });

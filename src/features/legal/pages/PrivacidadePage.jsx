@@ -19,7 +19,7 @@ export default function PrivacidadePage() {
         <div className="flex items-center gap-2.5 mb-6">
           <BrandIcon size={36} className="w-9 h-9 shrink-0" />
           <h1 className="font-display text-xl md:text-2xl font-semibold text-ink-900 dark:text-ink-50">
-            Política de Privacidade — Conta Fechada
+            Política de Privacidade — Livro de Contas
           </h1>
         </div>
 
@@ -32,7 +32,7 @@ export default function PrivacidadePage() {
             <h2 className="font-display text-base font-semibold text-ink-900 dark:text-ink-50 mb-1.5">1. Dados no seu aparelho</h2>
             <p>
               As contas, receitas, categorias, contas repetidas e planejamentos que você anota ficam guardados
-              localmente neste aparelho. O Conta Fechada simplificado não pede login, não cria conta e não envia
+              localmente neste aparelho. O Livro de Contas simplificado não pede login, não cria conta e não envia
               esses dados automaticamente para a nuvem.
             </p>
           </section>

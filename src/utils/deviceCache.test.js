@@ -46,6 +46,6 @@ describe('device cache isolation', () => {
   it('explains that other open tabs can block the cleanup', async () => {
     mocks.clearIndexedDbPersistence.mockRejectedValue({ code: 'failed-precondition' });
     await expect(clearDeviceData('u1')).rejects
-      .toThrow('Feche as outras abas do Conta Fechada e tente novamente.');
+      .toThrow('Feche as outras abas do Livro de Contas e tente novamente.');
   });
 });
