@@ -1,3 +1,8 @@
+DOCUMENTO HISTÓRICO — NÃO VALE PARA O LANÇAMENTO ATUAL.
+A primeira versão é gratuita, local e simples, sem login, nuvem, anúncios
+ou compras no aplicativo. Consulte PLAY_STORE_PUBLICACAO.md e
+ROADMAP_PUBLICACAO.md na raiz do projeto.
+
 ROADMAP DE MONETIZACAO — LIVRO DE CONTAS
 Versao inicial: 18/07/2026
 

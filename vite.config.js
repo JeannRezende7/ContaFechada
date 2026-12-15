@@ -13,7 +13,6 @@ export default defineConfig(({ mode }) => ({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __NATIVE_ANDROID_BUILD__: JSON.stringify(mode.startsWith('android')),
-    __ADMOB_TESTING__: JSON.stringify(mode === 'android-test'),
   },
   plugins: [
     react(),

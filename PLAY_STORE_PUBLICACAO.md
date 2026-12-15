@@ -1,122 +1,91 @@
-# Material da Google Play - Livro de Contas
+# Material da Google Play — Livro de Contas
 
-Ultima revisao: 18/08/2026
+Última revisão: 15/12/2026
 
-## Identidade
+## Produto de lançamento
 
 - Nome: **Livro de Contas**
-- Nome curto no aparelho: **Livro de Contas**
 - Pacote: `com.contafechada.app`
-- Categoria sugerida: Financas
-- Modelo: todas as funcoes locais gratuitas com anuncios; compra unica para remover anuncios
-- Produto de remocao de anuncios: `conta_fechada_pro_lifetime`
+- Categoria sugerida: Finanças
+- Modelo: gratuito, local e simples
+- Sem login, sem nuvem, sem anúncios, sem compras no aplicativo e sem
+  analytics/crash reporting na build Android de lançamento
+- Backup somente manual, por arquivo exportado e restaurado pelo usuário
 
-## Descricao curta
+Os SDKs nativos de anúncios, login Firebase, Crashlytics e Google Play Billing
+foram removidos do pacote Android. Código antigo de recursos ocultos pode
+continuar no repositório para estudo futuro, mas não deve entrar nas rotas,
+na navegação nem no bundle Android sem uma nova revisão completa de
+privacidade, Segurança dos dados e políticas da loja.
 
-Gestor financeiro simples: controle gastos, receitas e o planejamento do mês.
+## Descrição curta
 
-## Descricao completa
+Controle as contas do mês num livro-caixa simples, sem login e sem nuvem.
 
-O Livro de Contas e um gestor financeiro pessoal para acompanhar receitas,
-despesas e compromissos do mes com clareza.
+## Descrição completa
 
-Registre lancamentos, organize categorias e recorrencias, acompanhe o saldo e
-planeje o valor livre sem depender de planilhas. Seus dados ficam disponiveis
-localmente no Android, inclusive sem conexao.
+**Suas contas do mês, como num livro-caixa de verdade.**
 
-Todas as funcoes locais estao liberadas gratuitamente, incluindo:
+O Livro de Contas foi feito para quem recebe salário, paga as contas fixas e
+precisa enxergar, sem complicação, quanto sobra no mês. Nada de cadastro,
+nada de senha e nada de anúncio: você abre e usa.
 
-- lancamentos, categorias e recorrencias ilimitados;
-- historico completo no aparelho;
-- resumo mensal e Gestor Financeiro;
-- planejamento do valor livre;
-- exportacao e restauracao manual por arquivo.
+- **Meses como capítulos** — cada mês é uma página do seu livro, com papel
+  pautado e carimbos de status.
+- **Início** — veja quanto entrou, quanto já saiu e quanto resta.
+- **Contas** — lance suas contas e marque o que já foi pago.
+- **Planejar** — escolha a categoria e quanto pretende gastar nela.
+- **Categorias** — ajuste as categorias do seu jeito, dentro das Opções.
 
-Por R$ 19,90 em uma unica compra, voce remove os anuncios permanentemente e
-apoia a continuidade do Livro de Contas. O preco final valido e sempre o exibido
-pela Google Play antes da confirmacao.
+**Seus dados ficam no seu celular**
 
-Antes de desinstalar ou trocar de celular, exporte um backup em Opcoes. O backup
-automatico em nuvem nao faz parte desta versao.
+O Livro de Contas funciona localmente: sem login, sem conta e sem enviar suas
+anotações financeiras para a nuvem.
 
-## Revisao obrigatoria antes de colar na loja
+**Backup manual, sob seu controle**
 
-- [ ] Confirmar limite de caracteres dos campos na Play Console.
-- [ ] Revisar portugues e tom comercial.
-- [ ] Confirmar preco exibido pela Play Store em vez de prometer preco fixo no texto.
-- [ ] Adicionar e-mail de suporte real.
-- [ ] Adicionar URL publica da Politica de Privacidade.
-- [ ] Adicionar URL publica dos Termos de Uso.
+Exporte um arquivo de backup e guarde onde preferir. Para trocar de celular
+ou reinstalar o aplicativo, importe o arquivo e continue de onde parou.
 
-## Declaracao de anuncios
+**Importante:** exporte um backup antes de desinstalar o aplicativo ou trocar
+de celular. Sem o arquivo de backup, não há como recuperar os lançamentos.
 
-- [x] O aplicativo contem anuncios no plano Gratuito.
-- [x] A compra unica remove os anuncios.
-- [x] SDK utilizado: Google AdMob.
-- [ ] Confirmar no aparelho que consentimento e opcoes de privacidade aparecem quando aplicavel.
-- [ ] Conferir no formulario da Play Console as declaracoes exigidas na data do envio.
+## Declarações da loja
 
-## Seguranca dos dados - inventario para preencher o formulario
+- **Contém anúncios:** Não.
+- **Compras no aplicativo:** Não.
+- **Conta obrigatória:** Não.
+- **Coleta ou compartilhamento de dados:** Não, desde que a build enviada
+  continue sem SDKs de anúncios, login, analytics, crash reporting ou nuvem.
+- **Criptografia em trânsito:** Não se aplica aos dados financeiros, porque
+  eles não saem do aparelho automaticamente.
+- **Exclusão de dados:** o usuário pode apagar os dados no aplicativo ou
+  desinstalar o aplicativo. Backups exportados ficam sob controle do usuário.
 
-Validar cada resposta contra o comportamento da versao final. A Play Console e
-a fonte definitiva das perguntas e categorias disponiveis no momento do envio.
+Antes de enviar, conferir essas respostas contra o AAB final e contra as
+perguntas vigentes na Play Console.
 
-| Categoria | Finalidade | Tratamento atual | Acao antes do envio |
-| --- | --- | --- | --- |
-| Nome, e-mail e identificador da conta | Login, suporte e restauracao do Pro | Firebase Authentication | Declarar como coletado quando o usuario faz login |
-| Dados financeiros inseridos | Funcao principal e recuperacao de contas antigas | Local no Android; contas antigas podem ter dados no Firestore | Declarar com precisao conforme a versao final |
-| Historico de compra/identificador da compra | Liberar e restaurar Pro | Google Play e backend | Declarar como coletado para funcionalidade/prevencao a fraude |
-| Identificadores e interacoes com anuncios | Publicidade e medicao | Google AdMob | Usar as informacoes oficiais do SDK no formulario |
-| Diagnosticos e eventos de uso | Estabilidade e medicao | Firebase/servico de falhas quando habilitado | Confirmar SDKs presentes no AAB final |
+## Pendências antes do envio
 
-- [ ] Confirmar criptografia em transito dos servicos usados.
-- [ ] Confirmar se cada categoria e obrigatoria ou opcional.
-- [ ] Confirmar se dados sao compartilhados conforme a definicao da Play Console.
-- [ ] Informar que o usuario pode solicitar exclusao pelo aplicativo.
-- [ ] Criar URL externa de solicitacao de exclusao, caso exigida pela Play Console.
-- [ ] Revisar o formulario novamente depois de qualquer novo SDK.
+- [ ] Informar e-mail de suporte real e monitorado.
+- [ ] Publicar a Política de Privacidade numa URL pública e estável.
+- [ ] Publicar os Termos de Uso numa URL pública e estável, se forem
+      informados na ficha.
+- [ ] Gerar o AAB assinado na máquina que guarda a chave de assinatura.
+- [ ] Testar a build de lançamento em Android real: instalação limpa,
+      persistência, backup/restauração, modo escuro, tela pequena, ícone e
+      tela inicial.
+- [ ] Preparar ícone da loja, gráfico de destaque e capturas atuais de
+      Início, Contas e Planejar, sem dados pessoais.
+- [ ] Preencher classificação indicativa, público-alvo e demais declarações.
+- [ ] Confirmar o tipo de conta no Play Console. Conta pessoal criada após
+      13/11/2023 pode exigir teste fechado com 12 testadores por 14 dias
+      antes da produção.
+- [ ] Atualizar o APK de download web ou retirar essa oferta se ela não for
+      mantida sincronizada com a versão publicada.
 
-## Publico-alvo e classificacao
+## Notas sugeridas da primeira versão
 
-- [ ] Definir faixa etaria pretendida.
-- [ ] Responder ao questionario de classificacao indicativa com o app aberto.
-- [ ] Confirmar que a comunicacao nao direciona o produto a criancas.
-- [ ] Revisar politicas de familias caso alguma faixa infantil seja selecionada.
-
-## Roteiro de screenshots reais
-
-Usar dados ficticios coerentes, sem e-mail, nome, saldo ou lancamentos reais.
-Capturar no AAB candidato instalado pela faixa interna.
-
-1. **Lancamentos do mes** - receitas, despesas, busca e botao Novo visiveis.
-2. **Resumo financeiro** - saldo, indicadores e grafico com dados legiveis.
-3. **Planejamento** - valor livre e compromissos do mes.
-4. **Gestor Financeiro** - indicadores que ajudem a tomar uma decisao.
-5. **Importacao assistida** - etapa de revisao, sem mostrar imagem pessoal.
-6. **Relatorios** - comparacao visual de periodos.
-7. **Meu Plano** - somente se a tela estiver final e a compra real habilitada.
-
-Para cada captura:
-
-- [ ] Sem banner de teste, texto "Test Ad" ou ferramentas de desenvolvimento.
-- [ ] Sem teclado, notificacoes pessoais ou barra com informacao sensivel.
-- [ ] Sem elementos cortados ou sobrepostos.
-- [ ] Fonte em tamanho padrao e contraste legivel.
-- [ ] Mesmo conjunto de dados ficticios em todas as telas.
-- [ ] Captura no tamanho aceito pela Play Console.
-
-## Assets e ficha
-
-- [ ] Icone da loja em alta resolucao.
-- [ ] Grafico de destaque conforme dimensoes pedidas pela Play Console.
-- [ ] Pelo menos duas screenshots de telefone aprovadas.
-- [ ] E-mail de suporte funcional e monitorado.
-- [ ] Site/URL de suporte.
-- [ ] Politica de Privacidade publica e sem redirecionamentos quebrados.
-- [ ] Notas da primeira versao.
-
-## Notas sugeridas da primeira versao
-
-Primeira versao publica do Livro de Contas, gestor financeiro simples e local. Controle receitas e
-despesas, organize recorrencias, acompanhe o resumo mensal e planeje seu valor
-livre. Todas as funcoes locais sao gratuitas; uma compra unica remove os anuncios.
+Primeira versão pública do Livro de Contas: controle simples das contas do
+mês em formato de livro-caixa, funcionando localmente no celular, sem login,
+sem anúncios e com backup manual por arquivo.

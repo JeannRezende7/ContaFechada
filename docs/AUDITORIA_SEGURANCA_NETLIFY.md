@@ -1,5 +1,10 @@
 # Auditoria de segurança — Netlify Functions
 
+> **Documento histórico — não vale para o lançamento atual.**
+> A primeira versão do Livro de Contas é gratuita, local e simples, sem
+> login, nuvem, anúncios ou compras no aplicativo. Consulte
+> `PLAY_STORE_PUBLICACAO.md` e `ROADMAP_PUBLICACAO.md` na raiz do projeto.
+
 Revisão local em 2026-07-30. Nenhum endpoint foi publicado nesta auditoria.
 
 | Endpoint | Autenticação | Validação/estado | Resultado |

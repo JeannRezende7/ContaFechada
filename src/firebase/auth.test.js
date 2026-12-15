@@ -3,35 +3,31 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   signOut: vi.fn(),
   clearSessionCaches: vi.fn(),
-  nativeSignOut: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true } }));
-vi.mock('@capacitor-firebase/authentication', () => ({
-  FirebaseAuthentication: { signOut: mocks.nativeSignOut, signInWithGoogle: vi.fn() },
-}));
 vi.mock('firebase/auth', () => ({
-  GoogleAuthProvider: { credential: vi.fn() },
   deleteUser: vi.fn(),
   onAuthStateChanged: vi.fn(),
-  reauthenticateWithCredential: vi.fn(),
   reauthenticateWithPopup: vi.fn(),
-  signInWithCredential: vi.fn(),
   signInWithPopup: vi.fn(),
   signOut: mocks.signOut,
 }));
 vi.mock('./config.js', () => ({ auth: { currentUser: { uid: 'user-1' } }, googleProvider: {} }));
 vi.mock('../utils/deviceCache.js', () => ({ clearSessionCaches: mocks.clearSessionCaches }));
 
-import { signOutUser } from './auth.js';
+import { signInWithGoogle, signOutUser } from './auth.js';
 
-describe('signOutUser', () => {
+describe('auth oculto na versão local', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('encerra somente a sessao e nao executa nenhuma exclusao remota', async () => {
+  it('não oferece login nativo no pacote Android de lançamento', async () => {
+    await expect(signInWithGoogle()).rejects.toThrow('Login não faz parte da versão local de lançamento.');
+  });
+
+  it('encerra somente a sessão e não executa nenhuma exclusão remota', async () => {
     await signOutUser();
     expect(mocks.signOut).toHaveBeenCalledOnce();
-    expect(mocks.nativeSignOut).toHaveBeenCalledOnce();
     expect(mocks.clearSessionCaches).toHaveBeenCalledWith('user-1');
   });
 });

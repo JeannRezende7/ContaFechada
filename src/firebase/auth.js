@@ -1,39 +1,30 @@
 import { Capacitor } from '@capacitor/core';
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
-  GoogleAuthProvider,
   deleteUser,
   onAuthStateChanged,
-  reauthenticateWithCredential,
   reauthenticateWithPopup,
-  signInWithCredential,
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
 import { auth, googleProvider } from './config.js';
 import { clearSessionCaches } from '../utils/deviceCache.js';
 
-async function getNativeGoogleCredential() {
-  // Credential Manager is the Android default in recent plugin versions, but
-  // some devices return from its account chooser to an empty/black activity.
-  // The classic native Google flow is more broadly compatible for the APK.
-  const result = await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
-  const { idToken, accessToken } = result.credential ?? {};
-  if (!idToken && !accessToken) throw new Error('O Google não retornou uma credencial válida.');
-  return GoogleAuthProvider.credential(idToken ?? null, accessToken ?? null);
-}
-
-/** Uses native Google Sign-In in the APK and a popup in regular browsers. */
+/**
+ * Recurso antigo e oculto. O pacote Android de lançamento não inclui login
+ * nativo; esta função só pode ser reativada junto com uma revisão completa de
+ * privacidade, Segurança dos dados e SDKs.
+ */
 export async function signInWithGoogle() {
-  if (!Capacitor.isNativePlatform()) return signInWithPopup(auth, googleProvider);
-  return signInWithCredential(auth, await getNativeGoogleCredential());
+  if (Capacitor.isNativePlatform()) {
+    throw new Error('Login não faz parte da versão local de lançamento.');
+  }
+  return signInWithPopup(auth, googleProvider);
 }
 
 /** Signs the current user out. */
 export async function signOutUser() {
   const uid = auth.currentUser?.uid;
   await signOut(auth);
-  if (Capacitor.isNativePlatform()) await FirebaseAuthentication.signOut().catch(() => {});
   clearSessionCaches(uid);
 }
 
@@ -53,10 +44,9 @@ export async function deleteAccount() {
   const user = auth.currentUser;
   if (!user) throw new Error('Nenhum usuário autenticado.');
   if (Capacitor.isNativePlatform()) {
-    await reauthenticateWithCredential(user, await getNativeGoogleCredential());
-  } else {
-    await reauthenticateWithPopup(user, googleProvider);
+    throw new Error('Exclusão de conta não faz parte da versão local de lançamento.');
   }
+  await reauthenticateWithPopup(user, googleProvider);
   await deleteUser(user);
 }
 

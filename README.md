@@ -38,21 +38,23 @@ npm run build          # web
 npm run build:android  # bundle do Android (Vite)
 ```
 
-Alguns testes antigos de recursos ocultos ainda importam módulos Firebase;
-para rodar a suíte completa localmente, use variáveis `VITE_FIREBASE_*`
-fictícias apenas para inicialização dos testes.
+Sem variáveis `VITE_FIREBASE_*`, o código antigo de nuvem fica dormente e não
+inicializa Auth/Firestore. Isso permite rodar a suíte local sem configurar
+Firebase para a versão simples.
 
 ## Recursos ocultos
 
-O código antigo não foi apagado em massa. Login Google, backup em nuvem,
-sincronização, Premium/paywall, anúncios, admin, gestor, metas, valor livre,
-relatórios avançados, busca global, importação de extrato/fatura/print, ações
-em massa, regras automáticas, simulador de compra e diagnósticos saíram das
-rotas e da navegação. A lista e o caminho de reativação estão documentados em
-`src/config/simpleApp.js`.
+Parte do código antigo continua no repositório para estudo futuro, mas login,
+backup em nuvem, sincronização, Premium/paywall, admin, gestor, metas, valor
+livre, relatórios avançados, busca global, importação de extrato/fatura/print,
+ações em massa, regras automáticas, simulador de compra e diagnósticos saíram
+das rotas e da navegação. Os SDKs nativos de anúncios, login Firebase,
+Crashlytics e Google Play Billing foram removidos do pacote Android de
+lançamento. A lista de recursos ocultos está em `src/config/simpleApp.js`.
 
-Reativar um recurso exige restaurar rota/navegação e revisar Auth, Premium e
-Sync correspondentes — não basta mudar uma flag.
+Reativar um recurso exige restaurar rota/navegação, reinstalar somente os
+SDKs necessários e revisar privacidade, Segurança dos dados, textos da loja
+e testes — não basta mudar uma flag.
 
 ## Backup e dados existentes
 

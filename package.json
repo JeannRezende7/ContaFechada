@@ -8,7 +8,6 @@
     "prebuild": "npm run lint",
     "build": "vite build",
     "build:android": "vite build --mode android",
-    "build:android:test": "vite build --mode android-test",
     "audit:android-bundle": "node scripts/audit-android-bundle.mjs",
     "android:version:check": "node scripts/android-version.mjs --check",
     "android:version:bump": "node scripts/android-version.mjs --bump",
@@ -27,10 +26,7 @@
     "test:rules:emulator": "npx --yes firebase-tools@14.22.0 emulators:exec --only firestore \"npm run test:rules\""
   },
   "dependencies": {
-    "@capacitor-community/admob": "^8.1.0",
     "@capacitor-community/sqlite": "^8.1.0",
-    "@capacitor-firebase/authentication": "^8.4.0",
-    "@capacitor-firebase/crashlytics": "^8.4.0",
     "@capacitor/android": "^8.4.2",
     "@capacitor/app": "^8.1.1",
     "@capacitor/cli": "^8.4.2",

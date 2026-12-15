@@ -12,6 +12,15 @@ const FORBIDDEN = [
   'BEGIN PRIVATE KEY',
   'admin-subscriptions',
   'Controle de assinaturas',
+  'ca-app-pub-',
+  'AdMob',
+  'FirebaseAuthentication',
+  'Crashlytics',
+  'PlayBilling',
+  'google-services',
+  'firebaseapp.com',
+  'firestore.googleapis.com',
+  'identitytoolkit.googleapis.com',
 ];
 
 async function files(dir) {
@@ -36,5 +45,5 @@ if (hits.length) {
   console.error('Android bundle contém referências proibidas:', hits);
   process.exitCode = 1;
 } else {
-  console.log('Android bundle auditado: checkout Web e segredos ausentes.');
+  console.log('Android bundle auditado: checkout Web, segredos e SDKs removidos ausentes.');
 }

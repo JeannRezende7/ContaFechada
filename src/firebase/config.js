@@ -19,8 +19,14 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+const hasFirebaseConfig = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId
+);
+
+// A versão de lançamento é local. O código antigo de nuvem fica dormente e
+// não inicializa Auth/Firestore quando não há configuração explícita.
+export const app = hasFirebaseConfig ? initializeApp(firebaseConfig) : null;
+export const auth = app ? getAuth(app) : null;
 
 /**
  * Analytics (docs/ROADMAP_MONETIZACAO.txt, Fase 10) — resolves to the real
@@ -34,7 +40,7 @@ export const auth = getAuth(app);
 let analyticsPromise;
 
 export function getAnalyticsReady() {
-  if (!firebaseConfig.measurementId) return Promise.resolve(null);
+  if (!app || !firebaseConfig.measurementId) return Promise.resolve(null);
   if (!analyticsPromise) {
     analyticsPromise = import('firebase/analytics')
       .then(async ({ isSupported, getAnalytics, logEvent }) =>
@@ -59,8 +65,9 @@ export function getAnalyticsReady() {
  * This makes it explicitly probe first and commit to whichever transport
  * actually works.
  */
-export let db;
+export let db = null;
 try {
+  if (!app) throw new Error('Firebase não configurado para a versão local.');
   db = initializeFirestore(app, {
     // Financial histories are small and valuable offline. Keeping the cache
     // avoids paying to download old months again after Firestore's normal
@@ -72,7 +79,7 @@ try {
     experimentalAutoDetectLongPolling: true,
   });
 } catch {
-  db = getFirestore(app);
+  db = app ? getFirestore(app) : null;
 }
 
 export const googleProvider = new GoogleAuthProvider();

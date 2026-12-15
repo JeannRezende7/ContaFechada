@@ -3,9 +3,9 @@
 ## Funcionamento
 
 No Android, `initializeRepositories()` abre `contafechada`, executa as
-migrations versionadas e seleciona os repositórios SQLite. A Web continua
-usando Firebase. “Continuar gratuitamente sem conta” cria somente uma sessão
-local; não cria identidade anônima no Firebase.
+migrations versionadas e seleciona os repositórios SQLite. A versão de
+lançamento não pede login nem sincroniza dados: abrir o aplicativo cai direto
+no uso local, com backup manual por arquivo.
 
 Os dez domínios são persistidos em `local_documents`. Cada alteração registra
 versão, aparelho, estado de sincronização e uma operação em `sync_queue`.

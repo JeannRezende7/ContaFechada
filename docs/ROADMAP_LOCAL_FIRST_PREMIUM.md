@@ -1,5 +1,10 @@
 # Roadmap — Android local-first, nuvem Premium e acesso web
 
+> **Documento histórico — não vale para o lançamento atual.**
+> A primeira versão do Livro de Contas é gratuita, local e simples, sem
+> login, nuvem, anúncios ou compras no aplicativo. Consulte
+> `PLAY_STORE_PUBLICACAO.md` e `ROADMAP_PUBLICACAO.md` na raiz do projeto.
+
 > **Validação independente em 2026-07-30:** os marcadores distinguem entrega
 > integrada (`[x]`) de lógica preparada mas ainda não conectada (`[~]`). O app
 > continua Firebase-first enquanto `src/repositories/provider.js` não selecionar

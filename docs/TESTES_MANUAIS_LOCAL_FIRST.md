@@ -1,5 +1,10 @@
 # Testes manuais — local-first, Premium e lançamento
 
+> **Documento histórico — não vale para o lançamento atual.**
+> A primeira versão do Livro de Contas é gratuita, local e simples, sem
+> login, nuvem, anúncios ou compras no aplicativo. Consulte
+> `PLAY_STORE_PUBLICACAO.md` e `ROADMAP_PUBLICACAO.md` na raiz do projeto.
+
 Execute em ambiente de desenvolvimento, com contas e dados descartáveis.
 Registre aparelho, versão do app, conta, horário, resultado e evidência de
 cada cenário. Nunca use a produção para testes destrutivos.

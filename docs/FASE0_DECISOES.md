@@ -1,5 +1,10 @@
 # Fase 0 — Decisões (adotadas em 2026-07-28)
 
+> **Documento histórico — não vale para o lançamento atual.**
+> A primeira versão do Livro de Contas é gratuita, local e simples, sem
+> login, nuvem, anúncios ou compras no aplicativo. Consulte
+> `PLAY_STORE_PUBLICACAO.md` e `ROADMAP_PUBLICACAO.md` na raiz do projeto.
+
 Este documento registra as decisões formais da Fase 0 do
 [ROADMAP_LOCAL_FIRST_PREMIUM.md](ROADMAP_LOCAL_FIRST_PREMIUM.md), adotando as
 recomendações já presentes no roadmap. As fases seguintes (a partir da Fase 1)
